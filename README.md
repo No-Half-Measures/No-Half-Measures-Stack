@@ -12,9 +12,9 @@ A collection of skills for coding agents. Each skill has its own instructions, e
 
 **[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.1/game-dashboard-0.1.0-beta.1.zip)**
 
-Ask your agent to fix a jump and record a test run. Pause the clip, circle the frame where the rider disappears, and send the note back on the same task. Your next session can pick up the bug with its exact timestamp.
+See what your agent is working on, what’s blocked, and what needs your playtest. In Drift Ridge, compare the morning and dusk screenshots, then open the rider visibility task to mark the exact frame where the helmet disappears.
 
-[![Drift Ridge playtest paused on a marked frame with a timestamped note](docs/game-dashboard/images/video.png)](skills/game-dashboard/README.md)
+[![Drift Ridge dashboard showing project progress, a playtest request, feature and bug tracking, and the morning and dusk screenshots](docs/game-dashboard/images/board.png)](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)
 
 **[Feature tour](skills/game-dashboard/README.md#try-the-demo)** · **[Installation](skills/game-dashboard/README.md#install-with-your-agent)** · **[Demo file](docs/game-dashboard/index.html)**
 
