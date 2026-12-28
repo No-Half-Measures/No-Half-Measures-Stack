@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Dashboard"
+  short_description: "Track game work, bugs, and recent screenshots"
+  default_prompt: "Use $game-dashboard to keep the game board and screenshot gallery current as you work."

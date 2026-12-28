@@ -1,0 +1,8 @@
+/work/
+/dist/
+.game-dashboard/
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db

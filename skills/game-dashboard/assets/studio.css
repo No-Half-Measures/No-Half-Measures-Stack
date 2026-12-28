@@ -1,0 +1,112 @@
+.withRail{max-width:1590px;margin:auto;display:grid;grid-template-columns:212px minmax(0,1fr);--key:var(--accent,#baa3ff);--surface:var(--panel,#1a1c36)}
+.withRail main{width:100%;min-width:0;padding-inline:3.2%}
+#rail{position:sticky;top:0;padding:20px 12px;align-self:start;height:100vh;overflow:auto;border-right:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 58%,transparent)}
+#rail small{display:block;font:700 11px "Segoe UI",sans-serif;letter-spacing:1.4px;color:var(--dim);text-transform:uppercase;margin:22px 10px 9px}
+#rail button{background:none;display:flex;width:100%;align-items:center;gap:10px;border:0;box-shadow:none;padding:11px 10px;font:500 14px "Segoe UI",sans-serif;color:var(--dim);text-align:left;white-space:nowrap}
+#rail svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none;flex:none}
+#rail button[aria-pressed=true],#rail button:hover{color:var(--key);background:color-mix(in srgb,var(--key) 12%,transparent)}
+#rail .railCount{margin-left:auto;font:12px Consolas,monospace}
+#rail #playGame{margin:28px 0 0;justify-content:center;background:var(--key);color:#10101b;font-weight:700}
+#studio{padding:22px 0 35px;min-width:0}
+#studio h3,.devBox h2{margin:0;font-size:18px;letter-spacing:-.02em}
+.devLine,.compareTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.devLine h2,.devLine h3,.devLine a{margin-right:auto}
+.devHeader{margin:4px 0 20px}
+.devHeader input{max-width:290px}
+#studio button,#studio select,.devBox button{font-size:14px}
+.devHelp{margin:14px 0}
+.devCard,.assetBox,.devEmpty{border:1px solid var(--edge);background:var(--surface);border-radius:12px;padding:19px;margin-bottom:14px;min-width:0}
+.devCard p,.devEmpty p,.devBox p{margin:10px 0;line-height:1.65}
+.devCard>.devLine+.devLine,.devCard>.taskLine:not(:first-child){padding:10px 0;margin-top:10px;border-top:1px solid var(--edge)}
+.devCard a{font-weight:600;color:var(--key);text-decoration:none}
+.devCard a:hover{text-decoration:underline}
+.devCard progress{accent-color:var(--key);width:100%;height:10px;display:block;margin:9px 0}
+.devEmpty{border-style:dashed;padding:32px}
+.devCard code,.devEmpty code{display:block;font:13px/1.6 Consolas,monospace;color:var(--key)}
+.devBox{max-width:620px;padding:22px;max-height:90vh}
+.devBox:has(>img){max-width:1100px}
+.devBox form label{display:block;margin:12px 0;font-size:14px}
+.devBox .devChecks{max-height:200px;overflow:auto;border:1px solid var(--edge);padding:0 12px}
+.devBox .devChecks label{display:flex;gap:10px;align-items:center}
+.devBox .devChecks input{flex:none;width:16px;min-width:0;margin:0}
+.devBox .devLine{margin-top:14px;justify-content:flex-end}
+.devError,.devBox .devError{color:#ff9f91}
+.pass,#studio .pass{color:#8ae6ca}
+.repro pre{max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#0003;padding:12px;font-size:13px}
+.buildShots{display:flex;gap:7px;overflow:auto}
+.buildShots button{flex:none;width:130px;padding:0;overflow:hidden;margin:10px 0}
+.buildShots img{aspect-ratio:16/9;object-fit:contain}
+.metricGrid,.assetGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.metricGrid>div{border-left:2px solid var(--edge);padding-left:14px}
+.metricGrid strong{font-size:26px;letter-spacing:-1px}
+.metricGrid span{font-size:13px}
+.assetGrid{grid-template-columns:repeat(auto-fill,minmax(min(235px,100%),1fr))}
+.assetBox{padding:13px;display:flex;flex-direction:column;margin-bottom:0}
+.assetBox p{margin-bottom:14px;font-size:13px}
+.assetBox>button{margin-top:auto}
+.assetThumb{display:grid;place-items:center;background:#090a14;aspect-ratio:16/9;margin-bottom:12px;border-radius:7px;overflow:hidden;color:var(--dim);font:18px Consolas,monospace}
+.assetThumb button,.assetThumb img,.assetThumb video,.assetThumb audio{width:100%;min-width:0;max-height:158px;object-fit:contain}
+.assetThumb button{border:0;padding:0;background:none;cursor:zoom-in}
+.assetGrid+button{margin-top:16px}
+.wikiGrid{display:grid;grid-template-columns:minmax(160px,24%) minmax(0,1fr);gap:18px}
+.pageList button{display:block;width:100%;text-align:left;margin-bottom:6px}
+.wikiGrid .wikiText{color:inherit;line-height:1.8;font-size:16px;max-width:72ch}
+.compareTools label{flex:1;min-width:160px;color:var(--dim);font-size:13px}
+.compareTools select{display:block;width:100%;margin-top:6px}
+.compareTools button{align-self:end}
+.wipe{margin-top:16px;position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#080913}
+.wipe img{position:absolute;height:100%;object-fit:contain;inset:0;background:#080913}
+.wipe .before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.wipe input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.wipe:focus-within{outline:2px solid var(--key)}
+.split{position:absolute;left:var(--split);top:0;bottom:0;width:2px;background:white;box-shadow:0 0 6px #0008}
+.split:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);background:white;color:#11142b;border-radius:50%;width:34px;text-align:center;font:bold 21px/34px sans-serif}
+.wipe span{position:absolute;top:12px;padding:5px 10px;background:#080815bd;border-radius:6px;font-size:13px}
+.leftLabel{left:12px}.rightLabel{right:12px}
+@media(max-width:1140px){
+.withRail{display:block}
+#rail{display:flex;gap:4px;position:static;overflow:auto;height:auto;padding:10px 3%;border-bottom:1px solid var(--edge);scrollbar-width:thin}
+#rail small{display:none}#rail button{width:auto;flex:none}#rail #playGame{order:-1;margin:0}
+}
+@media(max-width:650px){.metricGrid{grid-template-columns:1fr 1fr}.wikiGrid{display:block}.devCard{padding:14px}.devHeader input{max-width:none}.compareTools label{min-width:100%}.devLine{gap:8px}.devChecks input{min-width:0}#studio .devLine select{max-width:100%}}
+
+.devBox.taskComparison{max-width:1120px}
+.taskComparison h3{margin:0 auto 0 0}
+.taskComparison .compareTools{margin-top:12px}
+#reference button.compareTask{background:transparent;color:var(--mint);margin-left:auto;padding:4px 9px}
+.devCard .metricGrid span{font-size:12px}
+#studio .devCard h3{font-size:18px}
+#studio:has(.wipe) .compareTools{margin-top:12px}
+
+/* Task descriptions */
+#editor{width:min(620px,95vw)}
+#editor .noteGroup{margin:14px 0}
+.noteGroup label{margin:0 0 6px}
+.noteTools{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0 6px}
+.noteTools button{font:600 12px "Segoe UI",sans-serif;padding:6px 8px}
+.noteTools button:nth-child(3){font-style:italic}
+.noteTools button:nth-child(4){font-family:Consolas,monospace}
+.noteTools button:last-child{margin-left:auto;color:var(--accent,#bfaaff)}
+.noteTools button:disabled{opacity:.45}
+.noteTools+textarea[hidden]{display:none}
+.notePreview{max-height:42vh;overflow:auto;padding:12px;border:1px solid var(--edge);border-radius:8px;background:#0002}
+.taskNote{font:14px/1.55 "Segoe UI",sans-serif;overflow-wrap:anywhere;color:#d9ddf1;margin:8px 0 10px;min-width:0}
+.taskNote h4{color:var(--accent,#c6baff);font:650 14px/1.45 "Segoe UI",sans-serif;margin:16px 0 4px;letter-spacing:.1px}
+.taskNote h4:first-child{margin-top:0}
+.taskNote :is(ul,ol){margin:4px 0 9px;padding-left:1.55em}
+.taskNote li{margin:4px 0;padding-left:2px}
+.taskNote li::marker{color:var(--accent,#bda3ff);font-weight:600}
+.taskNote :is(.checkedStep,.checkStep){list-style:none;position:relative}
+.taskNote :is(.checkedStep,.checkStep)>span{position:absolute;left:-1.38em;color:var(--mint);font-weight:700}
+.taskNote .checkedStep{color:var(--dim)}
+.taskNote blockquote{padding:8px 14px;margin:10px 0;background:#0002;border-left:3px solid var(--accent,#bfaaff)}
+.taskNote pre{padding:10px 12px;white-space:pre-wrap;background:#090d1988;border-radius:6px}
+#discussion #refDetails .taskNote p,.taskNote p{margin:4px 0 8px;color:inherit;font:inherit;white-space:pre-wrap}
+#discussion #refDetails .taskNote{font-size:15px}
+.taskNote strong,#tasks .taskNote strong{display:inline;margin:0;font-size:inherit;color:#fff}
+.taskNote em{color:inherit;text-transform:none;margin:0;letter-spacing:normal;font-size:inherit;font-family:inherit;font-weight:400;font-style:italic}
+#reference .taskNote code,.devCard .taskNote code,.taskNote code{display:inline;font:13px/1.5 Consolas,monospace;color:var(--mint);background:#0003;border:1px solid var(--edge);border-radius:4px;padding:1px 4px;margin:0;user-select:text}
+.taskNote.shortNote{max-height:7.65em;overflow:hidden;mask-image:linear-gradient(black 80%,transparent);margin-bottom:0}
+button.expandNote,#reference button.noteAction{padding:3px 0;background:transparent;border:0;font-size:13px;font-weight:600;color:var(--accent,#c2b4ff);display:block;margin:3px 0 7px}
+button.expandNote:hover,#reference button.noteAction:hover{text-decoration:underline}
+
