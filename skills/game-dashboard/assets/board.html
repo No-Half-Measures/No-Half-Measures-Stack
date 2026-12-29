@@ -184,7 +184,7 @@ body:is([data-style=summit1g],[data-style=xqc]) #ridge h1{max-width:60%;font-siz
 }
 #prev:disabled,#next:disabled{opacity:.35;cursor:default}
 /*STUDIO_CSS*/
-</style><body data-file="" data-token="">
+</style><body data-token="">
 <div id="shell"><div id="rail" hidden></div><main><header><svg width="32" height="28" viewBox="0 0 16 14" fill="currentColor"><path fill-rule="evenodd" d="M3 1h2v2H3zm8 0h2v2h-2zM3 5V3h10v2h2v6h-2V9h-2v2H5V9H3v2H1V5zm2 0v2h2V5zm4 0v2h2V5zm-6 6h2v2H3zm8 0h2v2h-2z"/></svg>Game dashboard<span id="stamp"></span><button class="primary" id="new">＋ Add work</button></header>
 <details id="updates" hidden>
 <summary>Skill updates · <span id="updateLabel">Game Dashboard</span></summary>
@@ -1371,7 +1371,7 @@ async function restoreClips(){
 }
 restoreClips()
 function taskAddress(t){
- const base=document.body.dataset.file||location.href.split('#')[0]
+ const base=location.href.split('#')[0]
  return base+'#task='+t.guid
 }
 function taskAnchor(parent,id,label){

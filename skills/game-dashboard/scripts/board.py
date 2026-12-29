@@ -1,5 +1,6 @@
 """Manage a game project's local dashboard with Python 3.9+."""
 import hashlib
+import http.client
 import argparse
 import base64
 import io
@@ -273,8 +274,50 @@ def resolve_id(items, ref, create=False):
     raise SystemExit("Unknown GUID in this project. Use a short ID for new tasks.")
 
 
-def task_url(root,item):
-    return (root/"index.html").as_uri()+"#task="+item["guid"]
+def launcher_identity(root, project_id, instance):
+    # A copied board can have the same project ID in a different checkout.
+    key = json.dumps([os.path.normcase(str(root.resolve())),project_id,instance])
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
+def dashboard_url(root, project_id):
+    """Use only a verified listener on loopback. Never follow redirects or use a proxy."""
+    fallback = (root/"index.html").as_uri()
+    try:
+        markers = sorted(root.glob("launcher-*.json"), reverse=True)
+    except OSError:
+        return fallback
+    deadline = time.monotonic() + .75
+    for marker in markers:
+        if time.monotonic() >= deadline:
+            break
+        if not re.fullmatch(r"launcher-[0-9]{19}-[a-f0-9]{32}\.json", marker.name):
+            continue
+        try:
+            if marker.is_symlink() or not marker.is_file() or marker.stat().st_size > 512:
+                continue
+            record = json.loads(marker.read_bytes())
+            port = record["port"]
+            if type(port) is not int or not 1024 <= port <= 65535:
+                continue
+            identity = launcher_identity(root, project_id, marker.stem.split("-")[-1])
+            if record["identity"] != identity:
+                continue
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=.2)
+            try:
+                conn.request("GET", "/launcher-id")
+                with conn.getresponse() as response:
+                    if response.status == 200 and response.read(65) == identity.encode():
+                        return f"http://127.0.0.1:{port}/"
+            finally:
+                conn.close()
+        except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
+            continue
+    return fallback
+
+
+def task_url(base,item):
+    return base+"#task="+item["guid"]
 
 
 def ensure_guids(items):
@@ -380,14 +423,13 @@ def update(root, args, change=None):
         except (ValueError, OSError, TypeError, KeyError) as error:
             print(f"Skipped {path.name}: {error}", file=sys.stderr)
     ensure_guids(items)
-    if hasattr(args,"id"):
+    if getattr(args,"id",None) is not None:
         args.id=resolve_id(items,args.id,args.command=="set")
     if isinstance(getattr(args,"item",None),str) and args.item:
         args.item=resolve_id(items,args.item)
-    if args.command in ("list","get","link"):
-        links={k:task_url(root,item) for k,item in items.items()}
-        if args.command=="link":
-            print(links[args.id])
+    if args.command in ("list","get"):
+        base=dashboard_url(root,data["projectId"])
+        links={k:task_url(base,item) for k,item in items.items()}
         if args.command=="get":
             key=args.id
             print(json.dumps(dict(id=key,item=items[key],link=links[key],thread=threads.get(key,[]),
@@ -400,7 +442,7 @@ def update(root, args, change=None):
         queue = {k:v for k,v in items.items() if v.get("source")=="dashboard" and v["status"]=="planned"}
         pending = {key:[m for m in messages if m["author"]!="agent" and not m.get("handled")]
                    for key,messages in threads.items()}
-        print(json.dumps(dict(theme=data.get("theme"),attachmentRoot=str(root),feedback={k:v for k,v in pending.items() if v}, inbox=queue,
+        print(json.dumps(dict(dashboard=base,theme=data.get("theme"),attachmentRoot=str(root),feedback={k:v for k,v in pending.items() if v}, inbox=queue,
                               items=items, links=links, threads=threads,studio={k:v for k,v in data.get("studio",{}).items() if k!="assets"},assetCount=len(data.get("studio",{}).get("assets",[])), recent=data["shots"][:3]), indent=2))
         if not imported and not fresh:
             return
@@ -577,9 +619,10 @@ def update(root, args, change=None):
     if os.name == "nt":
         script = str(Path(__file__).resolve()).replace("%", "%%")
         save(root / "Open dashboard.cmd", f'@echo off\npython "{script}" --project "%~dp0.." serve\nif errorlevel 1 pause\n')
-    if args.command not in ("list","link","get"):
+    if args.command not in ("list","get","serve"):
         target=getattr(args,"id",None) or getattr(args,"item",None)
-        print(task_url(root,items[target]) if isinstance(target,str) and target else page)
+        base=dashboard_url(root,data["projectId"])
+        print(task_url(base,items[target]) if isinstance(target,str) and target else base)
     return data
 
 
@@ -648,7 +691,7 @@ def serve(root,args,data):
                 item=current["items"][key]
                 if entry.get("previous")!=len(item.get("t3Threads",[])):
                     return t3bridge.result("stale","A thread was already started. Reload this board before starting another.")
-            result=t3bridge.start(root.parent,key,item,task_url(root,item))
+            result=t3bridge.start(root.parent,key,item,task_url(origin+"/",item))
             if result["state"]=="started":
                 try:
                     with locked(root):
@@ -680,13 +723,14 @@ def serve(root,args,data):
         def do_GET(self):
             if self.headers.get("Host") != host:
                 return self.send_error(403)
+            if self.path == "/launcher-id":
+                return self.reply(identity.encode(),"text/plain")
             if self.path == "/":
                 with locked(root):
                     template=board_template()
                     page=template.replace("__BOARD__",(root/"board.json").read_text(encoding="utf8").replace("<",r"\u003c"))
                     marks=read_marks(root,json.loads((root/"board.json").read_bytes()))
                 page=page.replace('id="readState"></script>', 'id="readState">'+json.dumps(marks).replace("<",r"\u003c")+'</script>',1)
-                page=page.replace('data-file=""','data-file="'+(root/"index.html").as_uri()+'"',1)
                 self.reply(page.replace('data-token=""',f'data-token="{token}"',1).encode(),"text/html; charset=utf-8")
             elif re.fullmatch(r"/banner-[a-f0-9]{32}\.(png|jpg|webp)",self.path):
                 path=root/self.path[1:]
@@ -825,7 +869,7 @@ def serve(root,args,data):
                     if not isinstance(entry,dict):
                         return self.send_error(400)
                     try:
-                        result=agents.request(root,entry)
+                        result=agents.request(root,entry,origin+"/")
                     except ValueError as exc:
                         result={"error":str(exc)}
                     except (OSError,agents.sqlite3.Error):
@@ -874,10 +918,17 @@ def serve(root,args,data):
     with ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
         host = "127.0.0.1:" + str(server.server_port)
         origin = "http://" + host
-        print(origin, " Close this window to stop the dashboard.",flush=True)
-        if not args.no_browser:
-            webbrowser.open(origin)
-        server.serve_forever()
+        instance=uuid.uuid4().hex
+        identity=launcher_identity(root,data["projectId"],instance)
+        marker=root/f"launcher-{time.time_ns()}-{instance}.json"
+        save(marker,json.dumps(dict(port=server.server_port,identity=identity)))
+        try:
+            print(origin, " Close this window to stop the dashboard.",flush=True)
+            if not args.no_browser:
+                webbrowser.open(origin)
+            server.serve_forever()
+        finally:
+            marker.unlink(missing_ok=True)
 
 
 MODES = ("auto","on","off")
@@ -973,7 +1024,10 @@ def main():
     commands.add_parser("list")
     for op in ("link","get","relate","unrelate"):
         sub=commands.add_parser(op)
-        sub.add_argument("id")
+        if op=="link":
+            sub.add_argument("id",nargs="?",help="Task ID or GUID. Omit for the dashboard URL.")
+        else:
+            sub.add_argument("id")
         if op in ("relate","unrelate"):
             sub.add_argument("other")
     commands.add_parser("render")
@@ -1049,13 +1103,24 @@ def main():
     root = project / ".game-dashboard"
     if root.is_symlink() or root.resolve().parent != project:
         parser.error("Use a local dashboard directory")
+    if args.command=="link":
+        # Resolving a handoff link must not import pending feedback or rewrite the board.
+        if not (root/"board.json").is_file():
+            parser.error("No dashboard here. Check the project folder.")
+        board=json.loads((root/"board.json").read_bytes())
+        if not board.get("projectId") or any(not item.get("guid") for item in board["items"].values()):
+            parser.error("Run render to upgrade this dashboard before linking.")
+        base=dashboard_url(root,board["projectId"])
+        if args.id is not None:
+            base=task_url(base,board["items"][resolve_id(board["items"],args.id)])
+        print(base)
+        return
     if not state["enabled"]:
         # A deliberate launcher open remains available to change preferences.
         if args.command=="serve" and (root/"board.json").is_file() and (root/"index.html").is_file():
             data=json.loads((root/"board.json").read_bytes())
             if "taskVersions" in data:
                 protect_local_data(root)
-                print(root / "index.html")
                 return serve(root,args,data)
         parser.error(state["reason"]+". Dashboard tracking is inactive. Use mode on to enable it or mode auto for detection.")
     root.mkdir(exist_ok=True)

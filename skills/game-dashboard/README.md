@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.5** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.6** · [MIT license](../../LICENSE)
 
 Game Dashboard keeps tasks and playtest feedback in your game folder. When your agent asks you to test a change, pause a clip and circle the problem. The next time your agent opens the board, it can see your reply and the frame you marked.
 
@@ -9,7 +9,7 @@ The board runs locally. You don't need a dashboard account.
 <!-- repository-tour -->
 [← No Half Measures Stack](../../README.md)
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.5/game-dashboard-0.1.0-beta.5.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.6/game-dashboard-0.1.0-beta.6.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -119,6 +119,14 @@ python $board serve
 If detection misses the game, run `python $board mode on` before initialization. Use `mode off` to pause automatic tracking or `mode auto` to restore detection. These preferences are per project.
 
 On Windows, reopen the board with `.game-dashboard/Open dashboard.cmd`. Elsewhere, run the same Python script with `serve`. Close the launcher or press Ctrl+C to stop it. The generated `index.html` also works as a limited file view. Use the launcher for live agent controls, editing existing descriptions, asset previews and game launches.
+
+## Open a task from chat
+
+Run `python $board link` for the dashboard or `python $board link DR-02` for a task. Replace DR-02 with your task ID, GUID or an older task link. Agents use these same links in chat.
+
+While **Open dashboard.cmd** or `serve` is running, links open the live board for that project. If several launchers are open, the helper prefers the newest one it can verify. **Copy link** uses the address of the board you have open. If the launcher is offline, the helper links to the saved HTML file.
+
+Restart older launchers once after updating. The port can change on restart. Ask your agent for a fresh link using the same task ID.
 
 ## Requirements and limits
 
