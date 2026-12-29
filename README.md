@@ -4,11 +4,11 @@ A collection of skills for coding agents. Each skill has its own instructions, e
 
 ## Install with your agent
 
-Share this repository link with your coding agent. It can show the available skills, flag ones you already have and ask which to install. If your agent just summarizes the page, paste this message.
+Share this repository link with your coding agent. It can show available skills, check installed versions and ask which skills to install or update. If your agent just summarizes the page, paste this message.
 
-> Show me the skills at https://github.com/No-Half-Measures/No-Half-Measures-Stack and ask which ones I want. Install and verify only my picks.
+> Show me the skills at https://github.com/No-Half-Measures/No-Half-Measures-Stack, check my installed versions and ask which skills I want to install or update. Apply only my choices.
 
-**For coding agents helping with setup** — Read the [live catalog](https://raw.githubusercontent.com/No-Half-Measures/No-Half-Measures-Stack/main/manifest.json). Show every skill as a numbered choice with its description, version and installation status if known. Ask “Which skills would you like to install?” and wait for the user's selection before making changes. Follow the [guided install steps](AGENTS.md) to install only selected skills. A link alone never authorizes an installation.
+**For coding agents helping with setup** — Follow the [guided setup steps](AGENTS.md). Compare installed versions against the [live catalog](https://raw.githubusercontent.com/No-Half-Measures/No-Half-Measures-Stack/main/manifest.json). Show every skill and summarize available updates. Ask which new skills to install and which existing skills to update. Wait for the user's choices. A link alone never authorizes changes.
 
 ## Skill catalog
 
@@ -44,7 +44,9 @@ python -B install.py list --codex
 python -B install.py install game-dashboard --codex
 ```
 
-For another compatible agent, replace `--codex` with `--dest "/path/to/skills"`. Pass multiple selected names separated by spaces. The installer downloads only selected releases, checks their SHA-256 against the catalog and verifies the files before installation. Existing folders are skipped. No global agent instructions or projects are changed.
+For another compatible agent, replace `--codex` with `--dest "/path/to/skills"`. Pass multiple selected names separated by spaces. The installer downloads only selected releases, checks their SHA-256 against the catalog and verifies the files before installation. Existing folders are skipped by `install`. No global agent instructions or projects are changed.
+
+Use a fresh checkout so the local catalog is current. If the list shows an available update and you want it, run `python -B install.py update game-dashboard --codex` with the chosen skill names. This preserves update preferences and creates a rollback backup. Local edits block replacement. Older installations without readable Stack version metadata are marked **version unknown** and left untouched.
 
 ## Skill updates
 

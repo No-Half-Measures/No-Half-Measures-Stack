@@ -32,6 +32,9 @@ class GuidedInstallTest(unittest.TestCase):
         mock = patch.object(stack, "fetch", side_effect=lambda url, limit:self.downloads[url])
         self.fetch = mock.start()
         self.addCleanup(mock.stop)
+        state = patch.object(stack, "state_folder", side_effect=lambda root:self.dest.parent/"state"/root.name)
+        state.start()
+        self.addCleanup(state.stop)
 
     def test_list_is_read_only(self):
         self.assertEqual(len(install.menu(self.catalog,self.dest)),3)
@@ -47,9 +50,50 @@ class GuidedInstallTest(unittest.TestCase):
         custom.write_text("Local edits")
         (self.dest/"second").mkdir()
         result = install.install(self.catalog,["first","second"],self.dest)
-        self.assertEqual([r["status"] for r in result],["already installed","occupied"])
+        self.assertEqual([r["status"] for r in result],["up to date","occupied"])
         self.assertEqual(custom.read_text(),"Local edits")
         self.assertEqual(self.fetch.call_count,2)
+
+    def set_version(self, slug, version):
+        path = self.dest / slug / "stack.json"
+        info = json.loads(path.read_bytes())
+        info["version"] = version
+        path.write_text(json.dumps(info))
+
+    def test_explicit_update_preserves_preferences_and_supports_rollback(self):
+        install.install(self.catalog, ["first","second","third"], self.dest)
+        self.set_version("first","1.0.0-beta.9")
+        self.set_version("second","1.0.1")
+        self.fetch.reset_mock()
+        self.catalog["first"]["notes"] = "New controls"
+        rows = install.menu(self.catalog,self.dest)
+        self.assertEqual([r["status"] for r in rows],["update available","newer than catalog","up to date"])
+        self.assertEqual(rows[0]["installedVersion"],"1.0.0-beta.9")
+        self.assertEqual(rows[0]["notes"],"New controls")
+        self.assertFalse((self.dest.parent/"state").exists())
+        self.assertEqual(install.install(self.catalog,["first"],self.dest)[0]["status"],"update available")
+        self.fetch.assert_not_called()
+        root = self.dest/"first"
+        stack.run("mode","manual",root=root)
+        results = install.install(self.catalog, list(self.catalog), self.dest, update=True)
+        self.assertEqual([r["status"] for r in results],["updated","newer than catalog","up to date"])
+        self.assertEqual(self.fetch.call_count,1)
+        self.assertEqual(stack.run("status",root=root)["mode"],"manual")
+        self.assertEqual(stack.metadata(root)["version"],"1.0.0")
+        self.assertEqual(stack.run("rollback",root=root)["current"],"1.0.0-beta.9")
+
+    def test_update_skips_unknown_missing_and_protects_local_edits(self):
+        install.install(self.catalog, ["first","second"], self.dest)
+        self.set_version("first","0.9.0")
+        custom = self.dest/"first/SKILL.md"
+        custom.write_text("Local edits")
+        (self.dest/"second/stack.json").write_text("{}")
+        self.fetch.reset_mock()
+        results = install.install(self.catalog,list(self.catalog),self.dest,update=True)
+        self.assertEqual([r["status"] for r in results],["failed","installed, version unknown","not installed"])
+        self.assertEqual(custom.read_text(),"Local edits")
+        self.assertFalse((self.dest/"third").exists())
+        self.fetch.assert_not_called()
 
     def test_no_implicit_selection(self):
         for names in ([], ["first","../invalid"], ["all"]):
