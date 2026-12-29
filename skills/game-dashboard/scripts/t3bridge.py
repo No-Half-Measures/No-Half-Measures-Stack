@@ -79,7 +79,7 @@ def probe(project):
         check=invoke(cli,project,["thread","list","--project",".","--json"])
         if check.returncode:
             return failure((check.stderr+check.stdout).decode("utf8","replace"))
-        return result("ready","Starts work with this project’s default provider and model.",local="--local" in help_text)
+        return result("ready","The thread uses the default provider and model for this project.",local="--local" in help_text)
     except subprocess.TimeoutExpired:
         return result("offline",OFFLINE)
     except OSError:

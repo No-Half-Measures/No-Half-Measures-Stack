@@ -135,7 +135,7 @@ function launchBuild(build){
  ui(modal,'p','',build.path)
  const count=knownIssues().length
  if(count)act(modal,'Review '+count+' known issue'+(count===1?'':'s'),()=>{modal.close();goDev('Issues')})
- ui(modal,'p','',token?'Only run a build you trust. This opens the registered game on this computer.':'Launch builds from Open dashboard.cmd.')
+ ui(modal,'p','',token?'This runs the game on your computer. Only launch builds you trust.':'Launch builds from Open dashboard.cmd.')
  const error=ui(modal,'p','devError')
  const actions=ui(modal,'div','devLine')
  act(actions,'Cancel',()=>modal.close())
@@ -176,7 +176,7 @@ function studioEditor(kind,record={},id=''){
  if(kind==='milestone'){
  ui(form,'strong','','Included tasks')
  const box=ui(form,'div','devChecks')
- if(!rows.length)ui(box,'p','','Add work to the board to group tasks.')
+ if(!rows.length)ui(box,'p','','Add tasks to the board first, then choose which belong to this milestone.')
  for(const [key,t] of rows){
  const line=ui(box,'label'),check=ui(line,'input')
  check.type='checkbox';check.value=key;check.checked=!!record.items?.includes(key)
@@ -198,7 +198,7 @@ function studioEditor(kind,record={},id=''){
  select.add(new Option(item.clipDetails?.[src]?.caption||'Clip '+sources.size+' · '+(item.text||'Task').slice(0,50),src))
  }
  select.value=record.clip||''
- ui(form,'p','','To add another clip, attach it through task feedback first.')
+ ui(form,'p','','Attach a clip to your task feedback first.')
  }else{
  field('scenario','Test scenario and device').value='Gameplay'
  for(const [key,label] of Object.entries(metricNames))field(key,label,'number')
@@ -244,7 +244,7 @@ function tests(){
 }
 function playtests(){
  const pending=tests()
- if(!pending.length)devEmpty('No tests pending. Ask your agent for a playtest or move a task to To verify.')
+ if(!pending.length)devEmpty('No tests pending. Ask your agent to send you a playtest request.')
  for(const [id,t] of pending){
  const card=ui(devRoot,'div','devCard')
  taskLine(card,id)
@@ -264,7 +264,7 @@ function issues(head){
  for(const k of ['','critical','high','normal','low'])select.add(new Option(k||'All priorities',k))
  select.value=issueKind;select.onchange=()=>{issueKind=select.value;refreshStudio()}
  const items=knownIssues().filter(([,t])=>!issueKind||t.priority===issueKind)
- if(!items.length)devEmpty('No open bugs or issues match this view.')
+ if(!items.length)devEmpty(issueKind?'No matches. Try All priorities.':'No open bugs or issues.')
  for(const [id,t] of items){
  const card=ui(devRoot,'div','devCard')
  const line=taskLine(card,id)
@@ -276,7 +276,7 @@ function issues(head){
  }
 }
 function milestones(st){
- if(!st.milestone?.length)devEmpty('Group existing tasks around a playable goal, such as a combat prototype.')
+ if(!st.milestone?.length)devEmpty('Create a milestone for a playable goal, such as finishing the first level.')
  for(const record of st.milestone||[]){
  const box=ui(devRoot,'div','devCard'),line=ui(box,'div','devLine')
  ui(line,'h3','',record.name)
@@ -289,7 +289,7 @@ function milestones(st){
  }
 }
 function builds(st){
- if(!st.builds?.length)devEmpty('Register a trusted build from the project root. Keep each version in its own folder so earlier builds remain playable.','python $board build "Builds/v1/index.html" --name v1 --notes "First playable"')
+ if(!st.builds?.length)devEmpty('Register a build from the game folder. Keep each version in a separate folder so you can replay older builds.','python $board build "Builds/v1/index.html" --name v1 --notes "First playable"')
  for(const [i,b] of (st.builds||[]).entries()){
  const card=ui(devRoot,'div','devCard'),line=ui(card,'div','devLine')
  ui(line,'h3','',b.name)
@@ -315,7 +315,7 @@ function health(st){
  const latest=buildsWithSize[0]
  ui(devRoot,'p','devHelp','Latest measured build · '+latest.name+' · '+latest.size+' MiB')
  }
- if(!samples.length)devEmpty('Record a measured play session to see trends. The dashboard compares matching scenarios and devices.')
+ if(!samples.length)devEmpty('Record a sample, then repeat the same test on the same device to compare results.')
  for(const [i,s] of samples.entries()){
  const card=ui(devRoot,'div','devCard'),line=ui(card,'div','devLine')
  ui(line,'h3','',[s.scenario,s.build].filter(Boolean).join(' · '))
@@ -358,7 +358,7 @@ function comparisonPairs(shots){
 function pairEditor(){
  const modal=devBox(),form=ui(modal,'form'),revision=d.revision
  ui(form,'h2','','Pair screenshots')
- ui(form,'p','','Choose the same camera and scene on both sides. Only screenshots from the same task can be paired, or two project captures.')
+ ui(form,'p','','Choose two shots of the same scene from the same angle. Use one task or choose Project screenshots.')
  const options=new Map()
  for(const shot of d.shots){
  const key=shot.id||''
@@ -455,7 +455,7 @@ function searchField(head,placeholder,value,change){
 }
 function wiki(st,head){
  const pages=st.wiki||[]
- if(!pages.length){devEmpty('Keep mechanics, controls, characters, lore and design decisions together.');return}
+ if(!pages.length){devEmpty('Create a page to explain a game rule or document the controls.');return}
  searchField(head,'Search design notes',wikiQuery,q=>{wikiQuery=q;render()})
  const grid=ui(devRoot,'div','wikiGrid')
  function render(){
@@ -478,7 +478,7 @@ function wiki(st,head){
 }
 function assets(st,head){
  const items=st.assets||[]
- if(!items.length){devEmpty('Ask your agent to index a game asset folder. For models and animations, associate an image or video preview.','python $board assets Assets');return}
+ if(!items.length){devEmpty('Ask your agent to index an asset folder. You can add a preview image or clip for a model or animation.','python $board assets Assets');return}
  searchField(head,'Search asset paths',assetQuery,q=>{assetQuery=q;render()})
  const filter=ui(head,'select')
  filter.setAttribute('aria-label','Asset type')
@@ -538,7 +538,7 @@ function refreshStudio(){
  devRoot.replaceChildren()
  const head=ui(devRoot,'div','devLine devHeader')
  ui(head,'h2','',devViews[devPage][0])
- if(!token)ui(devRoot,'p','devHelp','Open dashboard.cmd for editing, game launches and asset previews.')
+ if(!token)ui(devRoot,'p','devHelp','Run Open dashboard.cmd to edit entries, launch builds or preview assets.')
  const action={Goals:['Milestone','milestone'],Wiki:['Page','wiki'],Health:['Sample','health']}[devPage]
  if(action&&token)act(head,'＋ '+action[0],()=>studioEditor(action[1]),'primary')
  switch(devPage){
@@ -553,7 +553,10 @@ function refreshStudio(){
  const ids=new Set()
  const available=d.shots.some(s=>{const key=s.id||'';if(ids.has(key))return true;ids.add(key);return false})
  if(available)act(head,'＋ Pair screenshots',pairEditor,'primary')
- else ui(devRoot,'p','devHelp','Add two screenshots to one task or two project screenshots to create a pair.')
+ else {
+ devEmpty('No saved comparisons yet. Attach two views of the same scene to one task, or add both as project screenshots.')
+ break
+ }
  }
  compareShots();break
  }

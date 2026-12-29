@@ -1,15 +1,15 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.4** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.5** · [MIT license](../../LICENSE)
 
-Game Dashboard gives you and your coding agent a shared board inside each game project. Your agent can ask you to test a change. You can pause a clip, circle the problem and send the exact frame back with your answer. The next agent session can pick up where you left off.
+Game Dashboard keeps tasks and playtest feedback in your game folder. When your agent asks you to test a change, pause a clip and circle the problem. The next time your agent opens the board, it can see your reply and the frame you marked.
 
-No dashboard account or cloud service is required.
+The board runs locally. You don't need a dashboard account.
 
 <!-- repository-tour -->
 [← No Half Measures Stack](../../README.md)
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.4/game-dashboard-0.1.0-beta.4.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.5/game-dashboard-0.1.0-beta.5.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -54,7 +54,7 @@ A task can hold a checklist, related bugs, screenshots, clips, an agent question
 
 **Before & after** shows saved pairs only. In the local launcher, choose **Pair screenshots**, select a task, then preview the same scene before and after the change. Choose **Save pair**. You can also pair two project-wide captures. **Unlink pair** keeps both files in the gallery.
 
-Your agent can save a pair with the `compare` command in [SKILL.md](SKILL.md). **Compare** appears on a task once it has a saved pair. Older screenshots stay in the gallery until you or your agent pair them.
+Your agent can save a pair with the `compare` command in [SKILL.md](SKILL.md). Once a task has a saved pair, open **Compare** on that task. Both shots stay in the gallery.
 
 ![Comparison slider dividing morning and dusk screenshots on the same mountain slope](../../docs/game-dashboard/images/compare.png)
 
@@ -91,9 +91,15 @@ For manual installation, copy the complete `game-dashboard` folder into the agen
 
 ## Skill updates
 
-Open **Skill updates** above the project banner in the local launcher. The launcher and agent's first board listing share one GitHub check per installation every 24 hours. No background service runs. **Notify me daily** is the default. Choose **What's new**, **Update now**, or **Later** to snooze for a day. **Manual only** skips scheduled checks. **Install automatically** opts this installation into future daily upgrades, including betas. **Check now** only checks.
+Open **Skill updates** above the project banner. By default, the launcher and your agent share one GitHub check every 24 hours while you use the board. No background service runs.
 
-The updater checks the archive's SHA-256 against this repository's HTTPS manifest. This trusts the GitHub repository and its maintainers. Requests use public release URLs and include no project files or task data. Network failures leave the board usable. Local changes or extra files stop replacement. Backups and settings live under `NoHalfMeasuresStack` in local app data or the user state directory. **Restore previous version** works offline and switches to manual updates. Restart the launcher and your agent session after changing versions.
+Choose **What's new** to read the release notes, **Update now** to install, or **Later** to snooze for a day. **Check now** checks without installing.
+
+Choose **Manual only** to stop scheduled checks. **Install automatically** applies future releases, including betas, to all projects using this installation.
+
+The updater compares the ZIP's SHA-256 with the value this repository publishes over HTTPS. You trust the repository maintainers when you install an update. Checks send no game files or task data. You can still use the board offline. The updater stops if it finds local edits or extra files in the skill folder.
+
+**Restore previous version** works offline and switches updates to manual. The updater stores backups and settings under `NoHalfMeasuresStack` in local app data or your user state directory. Restart the launcher and your agent session after changing versions.
 
 For older installations, install the complete new skill folder once, saving any customizations first. The game project's `.game-dashboard` folder stays in place. For a Git checkout use Git to update.
 
@@ -119,14 +125,14 @@ On Windows, reopen the board with `.game-dashboard/Open dashboard.cmd`. Elsewher
 - Python 3.9 or newer with SQLite and a modern browser. The core skill uses the Python standard library. The Windows launcher expects `python` on PATH. Windows and Edge have received the most testing.
 - FFmpeg and FFprobe are optional for video previews, validation and frame extraction. Playback depends on browser codec support.
 - T3 Code, Codex, Claude Code and Antigravity are optional. Install and sign in to the corresponding CLI for session controls. Session discovery depends on the provider version and available project metadata. A linked external session doesn't report all native activity. Finish work in the native client before resuming elsewhere.
-- Game Health uses supplied measurements. Play Game needs a registered standalone build. Keep separate version folders if you want older builds to remain playable.
+- **Game health** shows measurements you or your agent record. **Play game** needs a registered standalone build. Keep each version in its own folder to replay older builds.
 
 ## Privacy and trust
 
-Use the launcher only with trusted projects. Starting or resuming an agent can send task content to that provider, consume paid usage and modify project files. Launching a build runs local code. Review sensitive screenshots, logs and paths before sharing or streaming.
+Use the launcher only with projects you trust. Starting or resuming an agent can send task details to its provider, incur charges and change project files. Launching a build runs local code. Check screenshots, logs and file paths for private details before sharing or streaming.
 
 The helper writes `.game-dashboard/.gitignore` to exclude new dashboard files, including screenshots, clips, session records and the generated launcher. Git still tracks files already in the index. Check `git ls-files -- .game-dashboard` before publishing a game. Keep the folder out of builds, backups shared with others and public archives. The separate `.game-dashboard.json` stores project mode.
 
-To update, replace the installed skill folder and restart the launcher. Keep the game's `.game-dashboard` folder to preserve its history. Run `python $board render` once if you need to regenerate the file view.
+Keep the game's `.game-dashboard` folder when you [update the skill](#skill-updates). It contains your project history. Run `python $board render` to refresh a saved HTML view.
 
 See the [skill instructions](SKILL.md) for commands and agent workflows.

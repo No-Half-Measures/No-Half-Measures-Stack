@@ -92,6 +92,7 @@ body:is([data-style=summit1g],[data-style=xqc]) #ridge h1{max-width:60%;font-siz
 #onlyChanged[aria-pressed=true]{color:#121724;background:#a9e4ff}
 #markSeen{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
 #tracking{border-top:1px solid var(--edge);margin-top:24px;padding-top:15px}
+#editor ::placeholder,#discussion ::placeholder{color:var(--dim);opacity:1}
 #updates{margin:10px 0;color:var(--dim);font-size:14px}
 #updates[open]{border:1px solid var(--edge);border-radius:12px;padding:14px}
 #updates summary{cursor:pointer;width:fit-content;font-weight:600}
@@ -213,7 +214,7 @@ body:is([data-style=summit1g],[data-style=xqc]) #ridge h1{max-width:60%;font-siz
 <div class="line"><label>Type<select name="kind"><option value="task">Task</option><option value="feature">Feature</option><option value="bug">Bug</option><option value="issue">Issue</option></select></label>
 <label>Priority<select name="priority"><option value="low">Low</option><option selected value="normal">Normal</option><option value="high">High</option><option value="critical">Critical</option></select></label></div>
 <label>Title<input id="title" name="title" required maxlength="160" placeholder="What needs work?"></label>
-<div class="noteGroup"><label for="newNote">Description (optional)</label><textarea rows="6" id="newNote" name="note" maxlength="12000" placeholder="Describe the goal, reproduction steps or expected result."></textarea></div>
+<div class="noteGroup"><label for="newNote">Description (optional)</label><textarea rows="6" id="newNote" name="note" maxlength="12000" placeholder="What should happen? For a bug, include the steps to reproduce it."></textarea></div>
 <p id="hint"></p><p role="alert" id="error"></p>
 <div class="line"><button type="button" id="cancel">Cancel</button><button class="primary" id="submit">Add to board</button></div>
 </form></dialog>
@@ -222,7 +223,7 @@ body:is([data-style=summit1g],[data-style=xqc]) #ridge h1{max-width:60%;font-siz
 <h2 id="taskTitle" tabindex="-1" autofocus></h2><div id="reference"></div><div id="messages"></div>
 <form id="feedbackForm">
 <div class="feedbackHead"><label for="comment">Feedback</label><select id="outcome" aria-label="Result"><option>Comment</option><option>Passed</option><option>Problem</option><option>Blocked</option></select></div>
-<div class="commentBox"><textarea id="comment" maxlength="3000" rows="2" placeholder="Write a comment, or paste a screenshot…"></textarea></div>
+<div class="commentBox"><textarea id="comment" maxlength="3000" rows="2" placeholder="What happened? You can paste a screenshot here."></textarea></div>
 <button id="send" class="primary">Send feedback</button>
 <p id="feedbackHint"></p><p role="alert" id="feedbackError"></p>
 </form></dialog>
@@ -508,7 +509,7 @@ function draw(){
  }
  }
  if(!d.demo&&document.body.dataset.token)queueMicrotask(showLocalBadges)
- if(!area.children.length)add(area,'p',rows.length?'No matching items.':'No work recorded yet.')
+ if(!area.children.length)add(area,'p',rows.length?'No matches. Try a different search or reset the filters.':'Choose Add work to create your first task.')
 }
 $('input').oninput=$('select').onchange=draw
 $('#clear').onclick=()=>{onlyChanged=false;status='all';$('input').value=$('select').value='';draw()}
@@ -554,7 +555,7 @@ function show(n){
 function renderShots(){
  $('#gallery').replaceChildren()
 $('#count').textContent=d.shots.length
-if(!d.shots.length)add($('#gallery'),'p','Game captures will appear here, newest first.')
+if(!d.shots.length)add($('#gallery'),'p','Attach a screenshot to a task or ask your agent to capture the game.')
 d.shots.forEach((s,n)=>{
  const btn=add($('#gallery'),'button'),img=add(btn,'img')
  img.loading='lazy';img.alt=s.caption;img.src=s.src
@@ -721,7 +722,7 @@ function remember(key,item){
 }
 $('#new').onclick=()=>{
  $('#error').textContent=''
- $('#hint').textContent=d.demo?'Sample board only. Entries stay in this browser.':token?'Saved to this project for the next agent session.':folder?'Connected to this project.':'When prompted, select this game’s folder or its .game-dashboard folder. You can also use Open dashboard.cmd for direct saving.'
+ $('#hint').textContent=d.demo?'Sample board only. Entries stay in this browser.':token?'Your agent can read this request next session.':folder?'Connected to this project.':'Choose the game folder or its .game-dashboard folder when prompted. Run Open dashboard.cmd to skip the folder picker.'
  editor.showModal();$('#title').focus()
 }
 $('#cancel').onclick=()=>editor.close()
@@ -857,7 +858,7 @@ function openThread(id,navigate=true){
  renderMessages(id)
  feedbackForm.reset()
  $('#feedbackError').textContent=''
- $('#feedbackHint').textContent=d.demo?'Demo feedback stays in this browser.':token||folder?'':'Choose the game folder when prompted, or use Open dashboard.cmd.'
+ $('#feedbackHint').textContent=d.demo?'Demo feedback stays in this browser.':token||folder?'':'Choose the game folder when prompted, or run Open dashboard.cmd.'
  if(!replyBox.open)replyBox.showModal()
  $('#taskTitle').focus({preventScroll:true})
  replyBox.scrollTop=0
@@ -929,7 +930,7 @@ function picker(target,submit,error){
  const row=add(previews,'div');row.className='preview'
  const play=add(row,'button','▶ '+clip.file.name);play.type='button'
  clip.notes??=[]
- clip.update=()=>{play.textContent='▶ '+clip.file.name+(clip.notes.length?' · '+clip.notes.length+' notes':' · Add notes')}
+ clip.update=()=>{play.textContent='▶ '+clip.file.name+(clip.notes.length?' · '+clip.notes.length+(clip.notes.length===1?' note':' notes'):' · Add notes')}
  clip.update()
  play.onclick=()=>playClip(clip.url,clip.file.name,null,clip)
  add(row,'small',clip.duration)
@@ -1038,7 +1039,7 @@ function tool(name){
  mark.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===name))
  words.hidden=name!=='text'
  if(!words.hidden)words.focus()
- guidance.textContent={circle:'Drag from one corner to the opposite corner to outline an area.',arrow:'Drag toward the spot you want to point out.',pen:'Draw directly on the screenshot.',text:'Enter your label, then click where it should appear.'}[name]+' The original stays unchanged.'
+ guidance.textContent={circle:'Drag a circle around the area.',arrow:'Drag toward the spot you want to mark.',pen:'Drag to draw.',text:'Type a label, then click to place it.'}[name]+' Your original stays intact.'
 }
 mark.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>tool(b.dataset.tool))
 for(const [name,value] of Object.entries({Red:'#ff385c',Yellow:'#ffe337',Mint:'#35ffae',Blue:'#4ad6ff',White:'#ffffff',Black:'#11111b'})){
@@ -1185,7 +1186,7 @@ function playClip(src,title,task=null,upload=null,owner=null,slot=0,start=null){
  const area=$('#noteList');area.replaceChildren()
  const notes=[...all()].sort((a,b)=>a.ms-b.ms)
  $('#noteCount').textContent=notes.length
- if(!notes.length)add(area,'p','Pause at a moment you want to discuss, then add a note.')
+ if(!notes.length)add(area,'p','Pause the clip and choose Note at current time.')
  for(const n of notes){
  const line=add(area,'div')
  const seek=add(line,'button',clockTime(n.ms));seek.className='seek'
@@ -1288,7 +1289,7 @@ function playClip(src,title,task=null,upload=null,owner=null,slot=0,start=null){
  }
  }
  reset();list()
- status.textContent=upload?'Note added. Submit the report to share it.':d.demo?'Saved in this demo.':'Sent to the agent inbox.'
+ status.textContent=upload?'Note added to the clip. Submit the form to share it.':d.demo?'Saved in this demo.':'Sent to the agent inbox.'
  }catch(e){status.textContent=e.message;folder=null}
  finally{busy=false;$('#saveNote').disabled=$('#cancelNote').disabled=false;$('#drawFrame').disabled=!base}
  }
@@ -1403,7 +1404,7 @@ function t3Panel(parent,item){
  showLast()
  if(item.t3Threads?.length&&Date.now()-lastChecked>5000)refreshThreads()
  if(!token){
- info.textContent='Open this project’s Open dashboard.cmd to start a T3 thread from this task.'
+ info.textContent='Run Open dashboard.cmd to start a T3 Code thread for this task.'
  return
  }
  const action=add(head,'button','Checking…')
@@ -1413,7 +1414,7 @@ function t3Panel(parent,item){
  function display(res){
  const ready=res.state==='ready',started=res.state==='started'
  action.disabled=false
- state.textContent=({ready:'T3 Code',missing:'Build your game with T3 Code',enable:'Enable the T3 command',offline:'T3 server offline',project:'Connect this project',provider:'Set up your provider',started:'T3 thread started',stale:'Board changed',update:'Update T3 Code',uncertain:'Check T3 Code'})[res.state]||'T3 Code'
+ state.textContent=({ready:'T3 Code',missing:'Install T3 Code',enable:'Enable the T3 command',offline:'T3 server offline',project:'Connect this project',provider:'Set up your provider',started:'T3 thread started',stale:'Board changed',update:'Update T3 Code',uncertain:'Check T3 Code'})[res.state]||'T3 Code'
  info.textContent=res.message
  guide.hidden=ready||started
  action.textContent=ready?(item.t3Threads?.length?'Start another T3 thread':'Start T3 thread'):started?'Check again':res.state==='missing'?'Recheck installation':'Check again'
@@ -1646,7 +1647,7 @@ function renderAgentPanel(){
  start.disabled=!ok||agentBusy
  start.textContent=runs.some(r=>r.provider===select.value)?'Start another':'Start session'
  if(!agentBusy){
- msg.textContent=ok===undefined?'Checking CLI…':ok?'Uses your local '+p.name+' account and may consume usage. Only start in a trusted project.':'Install '+p.cmd+' or add it to PATH, then reopen the dashboard. '
+ msg.textContent=ok===undefined?'Checking CLI…':ok?'This session uses your '+p.name+' account and may incur charges. Only start it in a project you trust.':'Install '+p.cmd+' or add it to PATH, then reopen the dashboard. '
  if(ok===false){const a=add(msg,'a','Setup guide');a.href=p.docs;a.target='_blank';a.rel='noopener noreferrer'}
  }
  list.replaceChildren()
@@ -1686,14 +1687,14 @@ async function inspectRun(id,refresh=false){
  }
  area.scrollTop=area.scrollHeight
  $('#agentAnswer').disabled=!canResume
- $('#agentAnswer').placeholder=snapshot.phase==='input'?'Answer this question…':'Send a follow-up to this session…'
+ $('#agentAnswer').placeholder=snapshot.phase==='input'?'Answer this question…':'Write a follow-up…'
  $('#agentSend').disabled=!canResume
  $('#nativeOpen').hidden=!localState.native
  $('#nativeOpen').disabled=!canResume
  const perform=async action=>{
  const answer=$('#agentAnswer').value.trim()
  if(action==='reply'&&!answer){$('#agentAnswer').focus();return}
- if(run.id.startsWith('external-')&&!confirm('This session was linked from '+localProviders[run.provider].name+'. Make sure it is idle in the original app. Resume this session'+(action==='reply'?' and send your reply?':' in a terminal?')))return
+ if(run.id.startsWith('external-')&&!confirm('Check that the session is idle in '+localProviders[run.provider].name+'. Resume it'+(action==='reply'?' and send your reply?':' in a terminal?')))return
  $('#agentSend').disabled=$('#nativeOpen').disabled=true;$('#agentError').textContent=''
  try{
  await localRequest(action,{run:id,guid:run.guid,revision:snapshot.revision,answer:action==='reply'?answer:undefined})
@@ -1750,7 +1751,7 @@ if(!d.demo&&token){
  async function updates(action){
  const controls=box.querySelectorAll('button,select')
  controls.forEach(el=>el.disabled=true)
- status.textContent=({install:'Verifying the release and backing up your skill…',rollback:'Restoring the previous version…'})[action]||'Checking update preferences…'
+ status.textContent=({mode:'Saving your preference…',later:'Snoozing the reminder…',install:'Verifying the release and backing up your skill…',rollback:'Restoring the previous version…'})[action]||'Checking for updates…'
  try{
  const res=await fetch('/updates',{method:'POST',headers:{'X-Board':token,'Content-Type':'application/json'},body:JSON.stringify({action,mode:mode.value})})
  const s=await res.json()
@@ -1770,7 +1771,7 @@ if(!d.demo&&token){
  }
  box.hidden=false
  mode.onchange=()=>{
- if(mode.value==='automatic'&&!confirm('Allow verified GitHub releases to replace this skill automatically on future daily checks across all projects?')){mode.value=previous;return}
+ if(mode.value==='automatic'&&!confirm('Install updates automatically for all projects using this skill? This includes beta releases.')){mode.value=previous;return}
  updates('mode')
  }
  $('#updateCheck').onclick=()=>updates('check')
@@ -1792,7 +1793,7 @@ if(!d.demo){
  const state=await response.json()
  choice.value=saved=state.mode
  $('#trackingLabel').textContent={auto:'Auto',on:'On',off:'Off'}[saved]
- info.textContent=(saved==='auto'?state.reason+'. ':'')+(state.enabled?'Agents track work in this project.':'Automatic tracking is paused. Your board and manual controls remain available.')
+ info.textContent=(saved==='auto'?state.reason+'. ':'')+(state.enabled?'Agents track work in this project.':'Tracking is paused. You can still edit the board.')
  }catch{
  if(saved)choice.value=saved
  info.textContent='Could not read or save this setting. Check .game-dashboard.json and reopen the launcher.'
@@ -1805,7 +1806,7 @@ if(!d.demo){
  }else{
  choice.parentElement.hidden=true
  choice.parentElement.style.display='none'
- info.textContent='Use Open dashboard.cmd to change automatic tracking for this project.'
+ info.textContent='Run Open dashboard.cmd to change tracking for this project.'
  }
 }
 let boardBusy=false,postInFlight=0

@@ -1,3 +1,9 @@
+# Dashboard UI changes
+
+For every dashboard UI change, use the `unslop` skill if available. Read the changed text in context, including labels, hints, empty states, confirmations and the demo. Name the action and its effect. Keep a save prompt distinct from a saved confirmation. Use the same names as the controls. Preserve costs, limits, privacy warnings, user text, quoted output and original error messages. These rules also apply if the skill is unavailable.
+
+Rebuild with `python -B examples/build_demo.py`. Run `python -B tests/review_dashboard.py` with Playwright and Edge, or check the same views in an available browser. Read the changed screens at phone, compact and desktop widths. Check wrapping, keyboard navigation and the next step on an empty board. Check launcher-only text in a temporary project. Fix problems before release.
+
 # Guided installation
 
 Use this guide when a user shares this repository to discover or install skills. For development, review or unrelated requests, continue with the user's task.

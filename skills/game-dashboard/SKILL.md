@@ -63,7 +63,9 @@ Kinds are task, feature, bug and issue. Priorities are low, normal, high and cri
 
 ## Writing task descriptions
 
-Use the note field as a readable description. When creating or revising a task, feature, issue or bug, write for someone scanning the board. A single sentence is enough for a simple change. For longer descriptions, lead with the goal or observed problem, separate ideas with blank lines and add only the sections that help. Never paste a whole session summary into a task. Keep chat feedback in its thread, and preserve important context, dates, file references, earlier decisions and unresolved questions when restructuring an existing note. Do not rewrite unrelated tasks.
+Write the `note` for someone scanning the board. Lead with the goal or the problem the player saw. One sentence often covers a small change. For example, "The rider disappears against the trees at 00:02.125" tells the tester where to look.
+
+For longer notes, separate ideas with blank lines. Include only the sections the reader needs. Keep feedback in its thread and leave session summaries out of tasks. When reorganizing a note, preserve the user's words, dates, file references, decisions and open questions. Leave unrelated tasks alone.
 
 The dashboard supports a safe Markdown subset. Use ## headings, **bold** for key terms, *italics*, inline `code` for files and controls, hyphen bullets, numbered steps, blockquotes, fenced code and - [ ] or - [x] checklist lines. Checklists are displayed as part of the description. Mark a check complete only with evidence. Keep test instructions and decisions separate. For bugs use steps, expected behavior and observed behavior where known. Leave raw HTML, tables and Markdown links out of descriptions. Use the board's related task links and media controls instead.
 
