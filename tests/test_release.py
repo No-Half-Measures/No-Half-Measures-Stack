@@ -16,7 +16,7 @@ class ReleaseTest(unittest.TestCase):
             folder = Path(tmp)
             with zipfile.ZipFile(build()) as archive:
                 self.assertIsNone(archive.testzip())
-                self.assertEqual(len(archive.namelist()), 11)
+                self.assertEqual(len(archive.namelist()), 13)
                 archive.extractall(folder)
             skill = folder / "game-dashboard"
             readme = (skill / "README.md").read_text(encoding="utf8")
@@ -28,12 +28,15 @@ class ReleaseTest(unittest.TestCase):
             root = project / ".game-dashboard"
 
             def run(*args):
-                return subprocess.check_output(args, cwd=project, text=True).strip()
+                import os
+                return subprocess.check_output(args, cwd=project, text=True,
+                    env=dict(os.environ, LOCALAPPDATA=str(folder / "state"))).strip()
 
             def board(*args):
                 return run(sys.executable, "-B", script, *args)
 
             run("git", "init", "-q")
+            run(sys.executable, "-B", skill / "scripts/stack_update.py", "mode", "manual")
             self.assertFalse(json.loads(board("mode"))["enabled"])
             self.assertFalse(root.exists())
             (project / "project.godot").touch()

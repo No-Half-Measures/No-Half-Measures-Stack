@@ -20,6 +20,7 @@ import threading
 import t3bridge
 import agents
 import studio
+import stack_update
 import mimetypes
 import subprocess
 
@@ -751,11 +752,20 @@ def serve(root,args,data):
                 self.send_error(404)
 
         def do_POST(self):
-            if (self.path not in ("/studio","/play","/mode","/seen","/board","/agents","/add","/upload.mp4","/upload.webm","/t3/status","/t3/start","/t3/threads","/t3/answer") or self.headers.get("Host") != host or
+            if (self.path not in ("/updates","/studio","/play","/mode","/seen","/board","/agents","/add","/upload.mp4","/upload.webm","/t3/status","/t3/start","/t3/threads","/t3/answer") or self.headers.get("Host") != host or
                 self.headers.get("Origin") != origin or self.headers.get("X-Board") != token):
                 return self.send_error(403)
             try:
                 size = int(self.headers.get("Content-Length","0"))
+                if self.path=="/updates":
+                    if not 0<size<=256:
+                        return self.send_error(400)
+                    try:
+                        query=json.loads(self.rfile.read(size))
+                        result=stack_update.run(query["action"],query.get("mode"))
+                    except Exception as exc:
+                        result={"error":True,"message":str(exc)}
+                    return self.reply(json.dumps(result).encode(),"application/json")
                 if self.path in ("/studio","/play"):
                     if not 0<size<=512*1024:
                         return self.send_error(400)
@@ -1052,6 +1062,13 @@ def main():
     protect_local_data(root)
     with locked(root):
         data = update(root,args)
+    if args.command=="list":
+        try:
+            status=stack_update.run()
+            if status["notify"] or status["message"] and not status["error"]:
+                print("Game Dashboard:",status["message"] or "Update available "+status["latest"],file=sys.stderr)
+        except Exception:
+            pass  # Update checks must never break board commands.
     if args.command == "serve":
         serve(root,args,data)
 

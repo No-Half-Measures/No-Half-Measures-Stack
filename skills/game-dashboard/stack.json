@@ -1,0 +1,43 @@
+{
+  "name": "game-dashboard",
+  "version": "0.1.0-beta.3",
+  "files": {
+    "SKILL.md": [
+      "533de713af24ca6b1d443c39e727f78d6ab904d2075040a53bf2497d58b77983"
+    ],
+    "agents/openai.yaml": [
+      "f5a9ae5d6ed0a79d824280f32cbb56853c12e8cd74871766d07e93ad79ae0aab"
+    ],
+    "assets/board.html": [
+      "76f0f1d703d5179ab6ec8e7d460175eddf54682162cd88d47435aab364a05a12"
+    ],
+    "assets/studio.css": [
+      "4b278ed832fac9c7d704503e0f644007e9c948cef51fb0522bf61d94487a26e7"
+    ],
+    "assets/studio.js": [
+      "820e191a7f0369c6de9a97caff5a57d826f047d8aeabd535cfd43d397bf8979f"
+    ],
+    "scripts/board.py": [
+      "d81eda0eaf022f999c5949fdee51530d105c86f22a514859e8980637c9f200ac"
+    ],
+    "scripts/studio.py": [
+      "f9b9c1efcacc275d696c8b81b16135d3873dcad9bb9eca44eb9fc6bb1f2c4336"
+    ],
+    "scripts/agents.py": [
+      "eea0530ab0060c99000d18129f84a23a13731daf691c1282b1d9d02c72b5e16a"
+    ],
+    "scripts/t3bridge.py": [
+      "578f182b881b37907d3018ce37604068e412a84c9591f86b02a6edb64de8235a"
+    ],
+    "scripts/stack_update.py": [
+      "1a803736d60e16f4dea5e0cbe95175b8d0638cf6082117ad820fa627c541ab17"
+    ],
+    "README.md": [
+      "5827031e4d8bedb6548ef5f1e7791ebc1d786ce8401bf513079292f1ee1faa54",
+      "7d47715c3d859b4f3e6a6f843daf600424da3251f0f2735f854c4f3e3799a70f"
+    ],
+    "LICENSE": [
+      "0ac5c762d977f2e3d0c012533e21a8a2a4e5e3b24c6dce50bc3b0f37b9d0647f"
+    ]
+  }
+}

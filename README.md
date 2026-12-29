@@ -6,11 +6,11 @@ A collection of skills for coding agents. Each skill has its own instructions, e
 
 | Skill | What it does | Version |
 | --- | --- | --- |
-| [Game Dashboard](skills/game-dashboard/README.md) | Track game development, review footage and send playtest feedback to your agent. | 0.1.0-beta.2 |
+| [Game Dashboard](skills/game-dashboard/README.md) | Track game development, review footage and send playtest feedback to your agent. | 0.1.0-beta.3 |
 
 ### Game Dashboard
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.2/game-dashboard-0.1.0-beta.2.zip)**
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.3/game-dashboard-0.1.0-beta.3.zip)**
 
 See what your agent is working on, what’s blocked, and what needs your playtest. In Drift Ridge, compare the morning and dusk screenshots, then open the rider visibility task to mark the exact frame where the helmet disappears.
 
@@ -32,6 +32,12 @@ To try it offline, open `docs/game-dashboard/index.html` in your browser. On Git
 Paste this prompt into your coding agent.
 
 > Install only Game Dashboard from `skills/game-dashboard` in https://github.com/No-Half-Measures/No-Half-Measures-Stack. Follow its README, preserve my existing instructions and verify the installation without launching any paid sessions.
+
+## Skill updates
+
+Stack skills check for updates when used, at most once a day. Each installation has its own preferences and backup. Game Dashboard includes **Skill updates** in the local launcher. Older versions need a one-time upgrade to get the updater.
+
+See [how updates work](skills/game-dashboard/README.md#skill-updates) or [add update support to another skill](shared/README.md).
 
 ## Repository guide
 

@@ -1,34 +1,71 @@
-"""Build a beta ZIP from the public file list. Run from any directory."""
+"""Build a standalone Stack ZIP. Use --publish-metadata when preparing a release."""
+import argparse
+import json
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from shared.stack_update import fingerprint, release_url, sha, version
 
 ROOT = Path(__file__).resolve().parent
-SKILL = ROOT / "skills" / "game-dashboard"
-FILES = ("SKILL.md", "agents/openai.yaml", "assets/board.html", "assets/studio.css",
-         "assets/studio.js", "scripts/board.py", "scripts/studio.py",
-         "scripts/agents.py", "scripts/t3bridge.py")
-ARCHIVE = ROOT / "dist" / "game-dashboard-0.1.0-beta.2.zip"
+SKILLS = {
+    "game-dashboard": {
+        "version": "0.1.0-beta.3",
+        "notes": "Daily update notifications, one-click installs, optional automatic updates and local rollback.",
+        "files": ("SKILL.md", "agents/openai.yaml", "assets/board.html", "assets/studio.css",
+                  "assets/studio.js", "scripts/board.py", "scripts/studio.py",
+                  "scripts/agents.py", "scripts/t3bridge.py"),
+    },
+}
 
 
-def build():
-    ARCHIVE.parent.mkdir(exist_ok=True)
-    with ZipFile(ARCHIVE, "w", compression=ZIP_DEFLATED) as output:
-        for name in (*FILES, "README.md", "LICENSE"):
-            source = (ROOT if name == "LICENSE" else SKILL) / name
-            if source.resolve() != source:
-                raise ValueError("Unexpected link in release files")
-            if name == "README.md":
-                # The offline skill ships without repository demo media.
-                text = source.read_text(encoding="utf-8-sig")
-                before, tour = text.split("<!-- repository-tour -->")
-                _, after = tour.split("<!-- /repository-tour -->")
-                text = (before + after.lstrip()).replace("(../../LICENSE)", "(LICENSE)")
-                output.writestr("game-dashboard/README.md", text)
-            else:
-                output.write(source, "game-dashboard/" + name)
-    return ARCHIVE
+def build(name="game-dashboard", publish=False):
+    spec = SKILLS[name]
+    value = spec["version"]
+    version(value)
+    skill = ROOT / "skills" / name
+    archive = ROOT / "dist" / f"{name}-{value}.zip"
+    archive.parent.mkdir(exist_ok=True)
+    files, hashes = {}, {}
+    for key in (*spec["files"], "scripts/stack_update.py", "README.md", "LICENSE"):
+        source = skill / key
+        if key == "LICENSE":
+            source = ROOT / key
+        if key == "scripts/stack_update.py":
+            source = ROOT / "shared" / "stack_update.py"
+        if source.resolve() != source:
+            raise ValueError("Unexpected link in release files")
+        raw = source.read_bytes()
+        if key == "README.md" and b"<!-- repository-tour -->" in raw:
+            before, tour = raw.decode("utf-8-sig").split("<!-- repository-tour -->")
+            _, after = tour.split("<!-- /repository-tour -->")
+            raw = (before + after.lstrip()).replace("(../../LICENSE)", "(LICENSE)").encode()
+        if source.suffix in (".py",".css",".js",".html",".md",".yaml",".json") or key == "LICENSE":
+            raw = raw.replace(b"\r\n", b"\n")
+        files[key] = raw
+        hashes[key] = sorted({fingerprint(source),sha(raw)})
+    files["stack.json"] = (json.dumps(dict(name=name, version=value, files=hashes),indent=2)+"\n").encode()
+    if publish:
+        for key in ("scripts/stack_update.py","stack.json","LICENSE"):
+            dest = skill / key
+            dest.parent.mkdir(exist_ok=True, parents=True)
+            dest.write_bytes(files[key])
+    with ZipFile(archive,"w") as output:
+        for key, raw in files.items():
+            info = ZipInfo(name+"/"+key)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            output.writestr(info, raw, compress_type=ZIP_DEFLATED)
+    if publish:
+        path = ROOT / "manifest.json"
+        manifest = json.loads(path.read_bytes()) if path.exists() else {"skills":{}}
+        manifest["skills"][name] = dict(version=value, notes=spec["notes"], url=release_url(name,value),
+                                       sha256=sha(archive.read_bytes()))
+        path.write_bytes((json.dumps(manifest,indent=2)+"\n").encode())
+    return archive
 
 
 if __name__ == "__main__":
-    print(build())
-
+    parser = argparse.ArgumentParser()
+    parser.add_argument("name", nargs="?", choices=SKILLS, default="game-dashboard")
+    parser.add_argument("--publish-metadata",action="store_true")
+    args = parser.parse_args()
+    print(build(args.name,args.publish_metadata))

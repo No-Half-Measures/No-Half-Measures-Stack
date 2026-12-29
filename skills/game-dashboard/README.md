@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.2** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.3** · [MIT license](../../LICENSE)
 
 Game Dashboard gives you and your coding agent a shared board inside each game project. Your agent can ask you to test a change. You can pause a clip, circle the problem and send the exact frame back with your answer. The next agent session can pick up where you left off.
 
@@ -9,7 +9,7 @@ No dashboard account or cloud service is required.
 <!-- repository-tour -->
 [← No Half Measures Stack](../../README.md)
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.2/game-dashboard-0.1.0-beta.2.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.3/game-dashboard-0.1.0-beta.3.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -88,6 +88,14 @@ Give your coding agent the repository or the extracted Game Dashboard ZIP and pa
 > Install the game-dashboard skill from the supplied files in your supported skills directory. Use the folder containing SKILL.md, agents, assets and scripts. Check Python and run board.py mode in my project. If you support persistent instructions, add a short rule to use game-dashboard for game development, honor each project's auto/on/off setting and skip read-only work. Preserve my existing instructions. Don't start any paid sessions.
 
 For manual installation, copy the complete `game-dashboard` folder into the agent's skills directory. For Codex, the default destination is `$HOME/.codex/skills/game-dashboard`. Check that `SKILL.md` sits directly inside it. Start a fresh session if the skill isn't visible.
+
+## Skill updates
+
+Open **Skill updates** above the project banner in the local launcher. The launcher and agent's first board listing share one GitHub check per installation every 24 hours. No background service runs. **Notify me daily** is the default. Choose **What's new**, **Update now**, or **Later** to snooze for a day. **Manual only** skips scheduled checks. **Install automatically** opts this installation into future daily upgrades, including betas. **Check now** only checks.
+
+The updater checks the archive's SHA-256 against this repository's HTTPS manifest. This trusts the GitHub repository and its maintainers. Requests use public release URLs and include no project files or task data. Network failures leave the board usable. Local changes or extra files stop replacement. Backups and settings live under `NoHalfMeasuresStack` in local app data or the user state directory. **Restore previous version** works offline and switches to manual updates. Restart the launcher and your agent session after changing versions.
+
+For older installations, install the complete new skill folder once, saving any customizations first. The game project's `.game-dashboard` folder stays in place. For a Git checkout use Git to update.
 
 ## First run
 

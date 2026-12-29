@@ -92,6 +92,14 @@ body:is([data-style=summit1g],[data-style=xqc]) #ridge h1{max-width:60%;font-siz
 #onlyChanged[aria-pressed=true]{color:#121724;background:#a9e4ff}
 #markSeen{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
 #tracking{border-top:1px solid var(--edge);margin-top:24px;padding-top:15px}
+#updates{margin:10px 0;color:var(--dim);font-size:14px}
+#updates[open]{border:1px solid var(--edge);border-radius:12px;padding:14px}
+#updates summary{cursor:pointer;width:fit-content;font-weight:600}
+#updates[open] summary,#updateLabel{color:var(--mint)}
+#updates .line{flex-wrap:wrap;gap:10px;margin-top:12px}
+#updates label{flex:none;margin:0}
+#updates [hidden]{display:none}
+#updates p{margin:10px 0;overflow-wrap:anywhere}
 #tracking summary{cursor:pointer;font-weight:600}#trackingLabel{color:var(--mint)}
 #tracking .line{margin-top:14px}#trackingInfo{color:var(--dim);font-size:14px}
 .taskMedia{margin:14px 0 8px}
@@ -177,6 +185,16 @@ body:is([data-style=summit1g],[data-style=xqc]) #ridge h1{max-width:60%;font-siz
 /*STUDIO_CSS*/
 </style><body data-file="" data-token="">
 <div id="shell"><div id="rail" hidden></div><main><header><svg width="32" height="28" viewBox="0 0 16 14" fill="currentColor"><path fill-rule="evenodd" d="M3 1h2v2H3zm8 0h2v2h-2zM3 5V3h10v2h2v6h-2V9h-2v2H5V9H3v2H1V5zm2 0v2h2V5zm4 0v2h2V5zm-6 6h2v2H3zm8 0h2v2h-2z"/></svg>Game dashboard<span id="stamp"></span><button class="primary" id="new">＋ Add work</button></header>
+<details id="updates" hidden>
+<summary>Skill updates · <span id="updateLabel">Game Dashboard</span></summary>
+<div class="line"><label for="updateMode">For this installation</label>
+<select id="updateMode"><option value="notify">Notify me daily</option><option value="automatic">Install automatically</option><option value="manual">Manual only</option></select>
+<button id="updateCheck">Check now</button></div>
+<p id="updateStatus" role="status"></p>
+<div id="updateOffer" class="line" hidden><button id="updateInstall" class="primary">Update now</button><button id="updateNotes">What's new</button><button id="updateLater">Later</button></div>
+<p id="updateDetails" hidden></p>
+<button id="updateRollback" hidden>Restore previous version</button>
+</details>
 <div id="ridge"><canvas width="600" height="90" aria-hidden="true"></canvas><h1></h1><div id="progress"><meter min="0" max="1" aria-label="Completion"></meter><span id="summary"></span></div></div><div id="original"><nav aria-label="Filter by status"></nav><div id="notice" role="status"></div>
 <div id="mine" hidden><div class="line"><h2>Your tasks</h2><span id="due"></span></div><div id="assignments"></div></div>
 <section><div><div class="line"><h2>Work list</h2><input type="search" aria-label="Search work" placeholder="Search work or GUID"><select aria-label="Type"><option value="">All types</option><option>Feature</option><option>Task</option><option>Bug</option><option>Issue</option></select><button id="clear">Reset</button></div>
@@ -1725,6 +1743,42 @@ if(token&&!d.demo){
  refreshThreads()
  setInterval(refreshThreads,15000)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshThreads()})
+}
+if(!d.demo&&token){
+ const box=$('#updates'),mode=$('#updateMode'),status=$('#updateStatus'),details=$('#updateDetails')
+ let previous='notify'
+ async function updates(action){
+ const controls=box.querySelectorAll('button,select')
+ controls.forEach(el=>el.disabled=true)
+ status.textContent=({install:'Verifying the release and backing up your skill…',rollback:'Restoring the previous version…'})[action]||'Checking update preferences…'
+ try{
+ const res=await fetch('/updates',{method:'POST',headers:{'X-Board':token,'Content-Type':'application/json'},body:JSON.stringify({action,mode:mode.value})})
+ const s=await res.json()
+ if(!s.current)throw Error(s.message||'Update check unavailable.')
+ mode.value=previous=s.mode
+ $('#updateLabel').textContent=s.available?'v'+s.current+' → '+s.latest:'v'+s.current
+ $('#updateOffer').hidden=!s.available
+ $('#updateRollback').hidden=!s.backup
+ $('#updateLater').hidden=s.mode==='manual'
+ details.textContent=s.notes||'No release notes supplied.'
+ details.hidden=true
+ status.textContent=s.message||(s.available?'A new Game Dashboard release is available.':s.checked?'Last checked '+date(new Date(s.checked*1000).toISOString()):'Check GitHub when you want to look for updates.')
+ if(action==='later')box.open=false
+ else if(action==='poll'&&(s.notify||s.message&&!s.error))box.open=true
+ }catch(e){mode.value=previous;status.textContent=e.message}
+ finally{controls.forEach(el=>el.disabled=false)}
+ }
+ box.hidden=false
+ mode.onchange=()=>{
+ if(mode.value==='automatic'&&!confirm('Allow verified GitHub releases to replace this skill automatically on future daily checks across all projects?')){mode.value=previous;return}
+ updates('mode')
+ }
+ $('#updateCheck').onclick=()=>updates('check')
+ $('#updateNotes').onclick=()=>details.hidden=!details.hidden
+ $('#updateLater').onclick=()=>updates('later')
+ $('#updateInstall').onclick=()=>updates('install')
+ $('#updateRollback').onclick=()=>{if(confirm('Restore your previous skill and switch to manual updates?'))updates('rollback')}
+ updates('poll')
 }
 if(!d.demo){
  const panel=$('#tracking'), choice=$('#trackingMode'), info=$('#trackingInfo')
