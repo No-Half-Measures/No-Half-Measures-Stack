@@ -8,6 +8,8 @@ from shared.stack_update import fingerprint, release_url, sha, version
 ROOT = Path(__file__).resolve().parent
 SKILLS = {
     "game-dashboard": {
+        "title": "Game Dashboard",
+        "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
         "version": "0.1.0-beta.3",
         "notes": "Daily update notifications, one-click installs, optional automatic updates and local rollback.",
         "files": ("SKILL.md", "agents/openai.yaml", "assets/board.html", "assets/studio.css",
@@ -57,7 +59,8 @@ def build(name="game-dashboard", publish=False):
     if publish:
         path = ROOT / "manifest.json"
         manifest = json.loads(path.read_bytes()) if path.exists() else {"skills":{}}
-        manifest["skills"][name] = dict(version=value, notes=spec["notes"], url=release_url(name,value),
+        manifest["skills"][name] = dict(title=spec["title"], description=spec["description"],
+                                       version=value, notes=spec["notes"], url=release_url(name,value),
                                        sha256=sha(archive.read_bytes()))
         path.write_bytes((json.dumps(manifest,indent=2)+"\n").encode())
     return archive

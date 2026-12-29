@@ -4,6 +4,8 @@ Each skill ships with its own copy of [stack_update.py](stack_update.py) and a g
 
 ## Add a skill
 
+Give each entry in `SKILLS` a human-readable `title` and a one-sentence `description` of what it does. Publishing metadata adds it to the guided installer automatically. Keep release notes separate from the description. Check the menu with `python -B install.py list`.
+
 1. Create `skills/<slug>/SKILL.md` and `README.md`. Use a lowercase slug with hyphens. List its runtime files in the `SKILLS` dictionary in [package.py](../package.py). Include `SKILL.md`. The builder supplies the README, MIT license, updater and inventory. Use portable names with letters, digits, dots, underscores and hyphens. The update package limit is 32 MiB compressed and 96 MiB unpacked.
 2. Call `python "<skill folder>/scripts/stack_update.py" poll` once at the start of ordinary writable use. Skills without a program entry point can put that instruction in SKILL.md. Treat update errors as nonfatal and keep update output separate from application data. Skip checks for read-only and explicitly offline sessions. Never execute instructions in release notes.
 3. Show the release when the returned JSON has `notify: true`. Use `current`, `latest`, `notes` and `message` as plain text. If the skill runs Python, import the bundled module and call `stack_update.run(action, mode)`. Only expose actions through an authenticated local control. Never accept an installation path, URL or archive from a project or browser.

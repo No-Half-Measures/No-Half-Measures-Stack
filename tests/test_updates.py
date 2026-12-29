@@ -127,7 +127,8 @@ class UpdateTest(unittest.TestCase):
         shutil.copytree(ROOT / "shared", repo / "shared")
         shutil.copyfile(ROOT / "LICENSE", repo / "LICENSE")
         shutil.copyfile(ROOT / "manifest.json", repo / "manifest.json")
-        spec = dict(version="1.0.0", notes="Initial", files=["SKILL.md"])
+        spec = dict(title="Example", description="Test a second skill.", version="1.0.0",
+                    notes="Initial", files=["SKILL.md"])
         with patch.object(package, "ROOT", repo), patch.dict(package.SKILLS, {"example-tool":spec}):
             archive = build("example-tool",publish=True)
         feed = json.loads((repo / "manifest.json").read_bytes())["skills"]
