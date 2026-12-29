@@ -100,7 +100,11 @@ Play game selects the newest registration. Build history has individual Play but
 
 ### Playtests, comparison and known issues
 
-Ask for specific checks with ask or reply --next retest. Review user results in pending feedback. The Playtest view lists requested tests and unassigned work awaiting review. A failed playtest maps to Problem. Verify results before closing tasks. For a visual change, capture comparable views from the same camera before and after the work, link both with shot --item and use clear captions. Users can compare captures inside a task or from Before & after.
+Ask for specific checks with ask or reply --next retest. Review user results in pending feedback. The Playtest view lists requested tests and unassigned work awaiting review. A failed playtest maps to Problem. Verify results before closing tasks.
+
+For visual changes, capture the same scene, camera, framing and game state before and after the change. Import both with `shot --item` on the same task and give each a descriptive caption. Inspect both captures. Only pair them if they demonstrate the intended difference. Never infer a pair from timestamps, names, or task membership alone. Leave unrelated captures, markup and missing baselines in the gallery.
+
+Read the two exact `shots[].src` values from `python $board get TASK`. Run `python $board compare "screenshots/BEFORE.png" "screenshots/AFTER.png"` with those paths, baseline first. Verify the after shot's `before` field with `get`. Both shots may also be project-wide. Append `--remove` to unlink a mistaken pair without deleting either file.
 
 Known issues lists unresolved bugs and issues. For reproducible bugs, attach a clip with the clip command, read its exact clips/... path from get, then add steps, version and a sanitized, relevant log excerpt. Omit optional fields if unavailable. A replay is the latest reproduction record on the task. It does not simulate inputs. Keep all relevant evidence linked. Do not include credentials, identifying log paths or unrelated console output.
 

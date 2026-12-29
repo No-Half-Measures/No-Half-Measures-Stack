@@ -23,7 +23,7 @@ KINDS = {
 EXT = {"."+ext:kind for kind,exts in KINDS.items() for ext in exts.split()}
 PLAYABLE = {".exe",".html",".htm",".x86_64"}
 EXCLUDE = {"node_modules","library","obj","temp","logs","intermediate","saved","__pycache__","target","venv","deriveddatacache"}
-FORM_KINDS = ("wiki","milestone","health","replay")
+FORM_KINDS = ("wiki","milestone","health","replay","compare")
 
 
 def commands(sub):
@@ -40,7 +40,11 @@ def commands(sub):
     asset.add_argument("--preview")
     for kind in FORM_KINDS:
         parser=sub.add_parser(kind)
-        if kind in ("milestone","wiki"):
+        if kind=="compare":
+            parser.add_argument("before",help="Existing screenshot src from get or list")
+            parser.add_argument("after",help="Matching screenshot src after the change")
+            parser.add_argument("--remove",action="store_true",help="Unlink without deleting either capture")
+        elif kind in ("milestone","wiki"):
             parser.add_argument("name")
             parser.add_argument("--text",required=kind=="wiki",default="")
             if kind=="milestone":
@@ -163,7 +167,21 @@ def edit(data,kind,entry,now,resolve):
         if not isinstance(value,str) or len(value)>limit or (required and not value.strip()):
             raise ValueError("Check "+key)
         return value.strip()
-    if kind in ("wiki","milestone"):
+    if kind=="compare":
+        shots={s["src"]:s for s in data["shots"]}
+        before=shots.get(text("before",required=True))
+        after=shots.get(text("after",required=True))
+        if not before or not after or before is after or before.get("id")!=after.get("id"):
+            raise ValueError("Choose two different screenshots from the same task or two project screenshots.")
+        if entry.get("remove") is True:
+            if after.get("before")!=before["src"]:
+                raise ValueError("This pair no longer exists.")
+            del after["before"]
+        else:
+            if after.get("before") or before.get("before")==after["src"]:
+                raise ValueError("This after shot or the reverse pair is already linked. Unlink it first.")
+            after["before"]=before["src"]
+    elif kind in ("wiki","milestone"):
         name=text("name",required=True)
         group=studio.setdefault(kind,[])
         record=next((v for v in group if v["name"].casefold()==name.casefold()),None)

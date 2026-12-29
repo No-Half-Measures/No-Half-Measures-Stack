@@ -110,3 +110,4 @@
 button.expandNote,#reference button.noteAction{padding:3px 0;background:transparent;border:0;font-size:13px;font-weight:600;color:var(--accent,#c2b4ff);display:block;margin:3px 0 7px}
 button.expandNote:hover,#reference button.noteAction:hover{text-decoration:underline}
 
+.pairPreview{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#080913;margin-top:10px;border-radius:8px}.pairPreview[hidden]{display:none}.devBox .compareTools label{min-width:0;max-width:100%}.devBox select{max-width:100%}

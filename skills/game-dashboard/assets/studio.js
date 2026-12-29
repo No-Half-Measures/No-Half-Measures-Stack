@@ -31,7 +31,7 @@ const devViews={
  Assets:['Asset library','M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z']
 }
 const devRoot=$('#studio'),rail=$('#rail')
-let devPage='Board',comparePair=[],splitAt=50,assetKind='',assetQuery='',wikiQuery='',issueKind='',wikiPage=''
+let devPage='Board',comparePair='',splitAt=50,assetKind='',assetQuery='',wikiQuery='',issueKind='',wikiPage=''
 function goDev(key){
  devPage=key
  $('#original').hidden=key!=='Board'
@@ -283,12 +283,86 @@ function taskCompare(shots){
  const top=ui(modal,'div','devLine')
  ui(top,'h3','','Before & after')
  act(top,'Close',()=>modal.close())
- compareShots(modal,shots,[])
+ compareShots(modal,shots)
  modal.showModal()
 }
-function compareShots(parent=devRoot,shots=d.shots,pair=comparePair){
- if(shots.length<2){devEmpty('Add two screenshots to compare game changes.');return}
+function comparisonPairs(shots){
+ const bySrc=new Map(shots.map(s=>[s.src,s]))
+ const pairs=[]
+ for(const after of shots){
+ const before=bySrc.get(after.before)
+ if(before&&before!==after&&(before.id??null)===(after.id??null))pairs.push({before,after})
+ }
+ return pairs
+}
+function pairEditor(){
+ const modal=devBox(),form=ui(modal,'form'),revision=d.revision
+ ui(form,'h2','','Pair screenshots')
+ ui(form,'p','','Choose the same camera and scene on both sides. Only screenshots from the same task can be paired, or two project captures.')
+ const options=new Map()
+ for(const shot of d.shots){
+ const key=shot.id||''
+ if(!options.has(key))options.set(key,[])
+ options.get(key).push(shot)
+ }
+ function picker(label){
+ const box=ui(form,'label','',label),select=ui(box,'select')
+ select.required=true
+ return select
+ }
+ const scope=picker('Task'),tools=ui(form,'div','compareTools')
+ for(const [id,shots] of options)if(shots.length>1)scope.add(new Option(id?id+' · '+(d.items[id]?.title||''):'Project screenshots',id||''))
+ scope.required=false
+ const [before,after]=['Before','After'].map(title=>{
+ const select=picker(title),box=select.parentNode
+ tools.append(box)
+ const preview=ui(box,'img','pairPreview')
+ preview.alt=title+' preview'
+ select.onchange=()=>{
+ preview.hidden=!select.value
+ if(select.value)preview.src=select.value
+ else preview.removeAttribute('src')
+ }
+ return select
+ })
+ function fill(select,shots){
+ select.replaceChildren(new Option('Choose screenshot',''))
+ for(const shot of shots)select.add(new Option(shot.caption+' · '+date(shot.updated),shot.src))
+ select.onchange()
+ }
+ const previewBefore=before.onchange
+ before.onchange=()=>{
+ previewBefore()
+ const shots=options.get(scope.value)||[]
+ const first=shots.find(s=>s.src===before.value)
+ fill(after,shots.filter(s=>first&&s!==first&&!s.before&&s.src!==first.before))
+ after.disabled=after.options.length===1
+ save.disabled=after.disabled
+ error.textContent=first&&after.disabled?'No matching after shot available. Unlink an existing pair to reuse its after shot.':''
+ }
+ scope.onchange=()=>fill(before,options.get(scope.value)||[])
+ const error=ui(form,'p','devError'),actions=ui(form,'div','devLine')
+ act(actions,'Cancel',()=>modal.close())
+ const save=ui(actions,'button','primary','Save pair')
+ scope.onchange()
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ if(!after.value){error.textContent='Choose an available after shot.';return}
+ save.disabled=true
+ try{
+ const next=await studioRequest('studio',{kind:'compare',revision,before:before.value,after:after.value})
+ comparePair=after.value;syncBoard(next);modal.close()
+ }catch(e){error.textContent=e.message;save.disabled=false}
+ }
+ modal.showModal()
+}
+function compareShots(parent=devRoot,shots=d.shots){
+ const pairs=comparisonPairs(shots),main=parent===devRoot
+ if(!pairs.length){devEmpty('No saved comparisons yet. Pair two views of the same scene to see what changed.');return}
  const controls=ui(parent,'div','compareTools')
+ const choice=ui(ui(controls,'label','','Saved comparison'),'select')
+ for(const {before,after} of pairs)choice.add(new Option([after.id,before.caption+' → '+after.caption,date(after.updated)].filter(Boolean).join(' · '),after.src))
+ if(main&&pairs.some(p=>p.after.src===comparePair))choice.value=comparePair
  const stage=ui(parent,'div','wipe')
  const newer=ui(stage,'img'),older=ui(stage,'img','before')
  const edge=ui(stage,'div','split')
@@ -298,21 +372,20 @@ function compareShots(parent=devRoot,shots=d.shots,pair=comparePair){
  slider.setAttribute('aria-label','Reveal before or after')
  slider.oninput=()=>{splitAt=slider.value;stage.style.setProperty('--split',splitAt+'%')}
  slider.oninput()
- for(const [i,title] of ['Before','After'].entries()){
- const box=ui(controls,'label','',title)
- const choice=ui(box,'select')
- for(const shot of shots)choice.add(new Option([shot.id,shot.caption,date(shot.updated)].filter(Boolean).join(' · '),shot.src))
- choice.value=shots.some(s=>s.src===pair[i])?pair[i]:shots[1-i].src
- choice.onchange=()=>{
- pair[i]=choice.value
- const image=i?newer:older
- image.src=choice.value;image.alt=choice.selectedOptions[0].textContent
+ const selected=()=>pairs[choice.selectedIndex]
+ function show(){
+ const {before,after}=selected()
+ older.src=before.src;older.alt=before.caption
+ newer.src=after.src;newer.alt=after.caption
  }
- choice.onchange()
- }
- act(controls,'Swap',()=>{pair.reverse()
- const selects=controls.querySelectorAll('select')
- for(const [i,box] of selects.entries()){box.value=pair[i];box.onchange()}})
+ choice.onchange=()=>{if(main)comparePair=choice.value;show()}
+ show()
+ if(main&&token)act(controls,'Unlink pair',async()=>{
+ const {before,after}=selected()
+ if(!confirm('Unlink this comparison? Both screenshots will stay in the gallery.'))return
+ try{syncBoard(await studioRequest('studio',{kind:'compare',revision:d.revision,before:before.src,after:after.src,remove:true}))}
+ catch(e){alert(e.message)}
+ })
 }
 function searchField(head,placeholder,value,change){
  const el=ui(head,'input');el.type='search';el.placeholder=placeholder;el.value=value
@@ -415,7 +488,15 @@ function refreshStudio(){
  case 'Wiki':wiki(st,head);break
  case 'Test':playtests();break
  case 'Issues':issues(head);break
- case 'Compare':compareShots();break
+ case 'Compare':{
+ if(token){
+ const ids=new Set()
+ const available=d.shots.some(s=>{const key=s.id||'';if(ids.has(key))return true;ids.add(key);return false})
+ if(available)act(head,'＋ Pair screenshots',pairEditor,'primary')
+ else ui(devRoot,'p','devHelp','Add two screenshots to one task or two project screenshots to create a pair.')
+ }
+ compareShots();break
+ }
  case 'Assets':assets(st,head);break
  }
  if(activeSearch){

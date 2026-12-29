@@ -7,7 +7,7 @@ SKILL = ROOT / "skills" / "game-dashboard"
 FILES = ("SKILL.md", "agents/openai.yaml", "assets/board.html", "assets/studio.css",
          "assets/studio.js", "scripts/board.py", "scripts/studio.py",
          "scripts/agents.py", "scripts/t3bridge.py")
-ARCHIVE = ROOT / "dist" / "game-dashboard-0.1.0-beta.1.zip"
+ARCHIVE = ROOT / "dist" / "game-dashboard-0.1.0-beta.2.zip"
 
 
 def build():

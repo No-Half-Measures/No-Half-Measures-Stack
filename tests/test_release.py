@@ -43,6 +43,24 @@ class ReleaseTest(unittest.TestCase):
             board("ask", "jump", "Test a jump")
             board("feedback", "jump", "Still low")
             self.assertIn("Still low", board("get", "jump"))
+            media = Path(__file__).resolve().parents[1] / "examples" / "drift-ridge"
+            for name in ("morning", "dusk"):
+                board("shot", media / (name + ".png"), "--item", "jump", "--caption", name)
+            def shots():
+                return json.loads(board("get", "jump"))["shots"]
+            after, before = shots()
+            self.assertNotIn("before", after)
+            pair = ("compare", before["src"], after["src"])
+            board(*pair)
+            self.assertEqual(shots()[0]["before"], before["src"])
+            board("shot", media / "morning.png", "--caption", "Unrelated")
+            other = json.loads(board("list"))["recent"][0]
+            for src in (other["src"], after["src"], "screenshots/missing.png"):
+                result = subprocess.run([sys.executable, "-B", script, "compare", after["src"], src],
+                                        cwd=project, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+            board(*pair, "--remove")
+            self.assertEqual(shots(), [after, before])
             self.assertNotIn("/*STUDIO_JS*/", (root / "index.html").read_text(encoding="utf8"))
             self.assertEqual((project / ".gitignore").read_bytes(), b"private/\n")
             ignore = root / ".gitignore"

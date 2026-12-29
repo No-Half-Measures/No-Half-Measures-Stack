@@ -559,7 +559,8 @@ def update(root, args, change=None):
         versions=data.setdefault("taskVersions",{})
         captures={}
         for shot in data["shots"]:
-            captures.setdefault(shot.get("id"),[]).append(shot.get("src"))
+            src=shot.get("src")
+            captures.setdefault(shot.get("id"),[]).append([src,shot["before"]] if shot.get("before") else src)
         for key,item in items.items():
             content=[item,threads.get(key,[]),captures.get(key,[])]
             digest=hashlib.sha256(json.dumps(content,sort_keys=True).encode()).hexdigest()

@@ -1465,7 +1465,7 @@ function renderTaskShots(id){
  const heading=add(panel,'div','Screenshots')
  heading.className='shotHeading'
  add(heading,'small',shots.length)
- if(!d.demo&&shots.length>1)act(heading,'Compare',()=>taskCompare(shots),'compareTask')
+ if(comparisonPairs(shots).length)act(heading,'Compare',()=>taskCompare(shots),'compareTask')
  const strip=add(panel,'div')
  strip.className='shotStrip'
  shots.forEach((shot,n)=>{

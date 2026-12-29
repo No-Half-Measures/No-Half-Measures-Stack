@@ -45,7 +45,7 @@ def fixture():
     items['DR-02'].update(related=[rider['guid']],clips=[clip],
         replay=dict(steps='1. Start the west slope at dusk.\n2. Jump at the third marker.\n3. Watch the helmet against the pines at 2.125 seconds.',
                     build='0.4.0',clip=clip,logs='West slope · checkpoint 3 · dusk preset'))
-    shots=[dict(id='DR-01',src=dusk,caption='West slope at dusk',updated=now),
+    shots=[dict(id='DR-01',src=dusk,before=dawn,caption='West slope at dusk',updated=now),
            dict(id='DR-01',src=dawn,caption='Morning visibility check',updated=then)]
     studio=dict(
         milestone=[dict(name='First playable descent',text='Finish one timed run with readable scenery.',items=['DR-01','DR-02','DR-05','DR-06']),
@@ -80,7 +80,6 @@ const $=s=>""")
     html=html[:start]+"async function storeMedia(key,files){if(files)cache.set(key,files);return cache.get(key)}\n"+html[end:]
     change("function initStudio(){\n if(d.demo)return","function initStudio(){")
     change("function refreshStudio(){\n if(d.demo)return","function refreshStudio(){")
-    change("if(!d.demo&&shots.length>1)","if(shots.length>1)")
     change("if(!d.demo&&t.replay)","if(t.replay)")
     change("if(!token)ui(devRoot,'p','devHelp','Open dashboard.cmd for editing, game launches and asset previews.')","")
     change("const url='/asset/'+item.id","const url=item.url")
