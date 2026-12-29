@@ -154,7 +154,7 @@ Index the relevant game content folders during setup and after asset changes. Us
 
 - Every work item has an immutable GUID alongside its existing short ID. The first writable list or render upgrades older boards. Never regenerate a GUID for an edit, reassignment or reopened task. Use a short ID only for creation. For existing work all ID arguments accept the short ID, GUID or direct link. Always use the correct game root.
 - For one item, use `python $board link DR-02` or the `link` from `python $board get DR-02`. For multiple items use `links` from a fresh `list`. Link the short ID and title, keeping the full `#task=` fragment. Use the returned URL even if an earlier message included a different address.
-- The helper checks for a running launcher in this project. Prefer its live HTTP link. A file URL is the fallback when the launcher is unavailable. Only the GUID is permanent. Resolve it again after a restart or move. Keep links local to the user's machine. The `link` command is read-only.
+- The helper checks for a running launcher in this project. Prefer its live HTTP link. A file URL is the fallback when the launcher is unavailable. The launcher reuses a saved port for each project and opens the existing board on a second launch. If the port is busy it reports a temporary address. Resolve the GUID again before sharing a link. Only use `serve --port NUMBER` to restore a specific port at the user's request. Keep links local to the user's machine. The `link` command is read-only.
 - For related work, run `python $board relate DR-02 DR-05` to add a two-way link. Use unrelate with the same arguments to remove it. Avoid duplicate work items when a user supplies a GUID or task URL. Resolve it first.
 
 ## T3 Code handoff

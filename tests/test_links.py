@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -33,8 +34,8 @@ class LinkTests(unittest.TestCase):
                                        text=True, timeout=12).strip()
 
     @contextmanager
-    def launch(self):
-        process = subprocess.Popen([*self.command(None), "serve", "--no-browser"],
+    def launch(self, *args, project=None):
+        process = subprocess.Popen([*self.command(project), "serve", "--no-browser", *args],
                                    env=self.env, stdout=subprocess.PIPE,
                                    stderr=subprocess.DEVNULL, text=True)
         try:
@@ -59,10 +60,58 @@ class LinkTests(unittest.TestCase):
             self.assertEqual(listing["dashboard"], first)
             self.assertEqual(listing["links"]["jump"], task)
             with self.launch() as second:
+                self.assertEqual(second, first)
                 self.assertEqual(self.cli("link", "jump"), second + self.suffix)
             self.assertEqual(self.cli("link", "jump"), task)
         self.assertEqual(self.cli("link", task), file_url + self.suffix)
         self.assertNotIn(first, (self.root / "board.json").read_text(encoding="utf8"))
+        with self.launch() as reopened:
+            self.assertEqual(reopened, first)
+            self.assertEqual(self.cli("link", "jump"), task)
+
+    def test_saved_port_survives_conflict_and_clean_shutdown(self):
+        with self.launch() as first:
+            port = int(first.rstrip("/").rsplit(":",1)[1])
+        for marker in self.root.glob("launcher-*.json"):
+            marker.unlink()
+        with socket.socket() as busy:
+            busy.bind(("127.0.0.1", port))
+            busy.listen()
+            with self.launch() as temporary:
+                self.assertNotEqual(first, temporary)
+                self.assertEqual(self.cli("link", "jump"), temporary + self.suffix)
+        with self.launch() as restored:
+            self.assertEqual(first, restored)
+
+    def test_adopt_previous_launcher_address_without_saved_preference(self):
+        with self.launch() as first:
+            port = int(first.rstrip("/").rsplit(":",1)[1])
+        registry = self.project.parent / "NoHalfMeasuresStack/dashboard-ports/projects.json"
+        registry.unlink()
+        # Simulate a previous release that left only a launcher marker on disk.
+        marker = next(self.root.glob("launcher-*.json"))
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1",0))
+            old = probe.getsockname()[1]
+        if old == port: self.skipTest("The OS chose the same port twice")
+        record = json.loads(marker.read_bytes())
+        record["port"] = old
+        marker.write_text(json.dumps(record))
+        with self.launch() as restored:
+            self.assertEqual(restored, f"http://127.0.0.1:{old}/")
+
+    def test_recover_old_port_and_keep_copy_separate(self):
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1",0))
+            old = probe.getsockname()[1]
+        with self.launch("--port",str(old)) as first:
+            self.assertEqual(first, f"http://127.0.0.1:{old}/")
+            copy = self.project.parent / "Copy"
+            shutil.copytree(self.project,copy)
+        with self.launch(project=copy) as other:
+            self.assertNotEqual(first,other)
+            with self.launch() as restored:
+                self.assertEqual(first,restored)
 
     def test_copied_project_and_malformed_marker(self):
         other = self.project.parent / "Copy"

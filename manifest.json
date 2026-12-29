@@ -3,10 +3,10 @@
     "game-dashboard": {
       "title": "Game Dashboard",
       "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-      "version": "0.1.0-beta.6",
-      "notes": "Task links open the running dashboard for this project. When the launcher is unavailable, links open the saved HTML file.",
-      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.6/game-dashboard-0.1.0-beta.6.zip",
-      "sha256": "f0e001ab0ae2f1139b18a0f296ed4ee271354c8e37a7c3993b7a194c8ab176ea"
+      "version": "0.1.0-beta.7",
+      "notes": "The launcher remembers each project port so task links survive restarts. Open it twice to reuse the running dashboard.",
+      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.7/game-dashboard-0.1.0-beta.7.zip",
+      "sha256": "e1ee8757cc2cb3f16e9599da36ca3b077ba276e7f70bf22d338e663a055f5462"
     }
   }
 }

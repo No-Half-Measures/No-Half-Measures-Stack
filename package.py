@@ -10,8 +10,8 @@ SKILLS = {
     "game-dashboard": {
         "title": "Game Dashboard",
         "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-        "version": "0.1.0-beta.6",
-        "notes": "Task links open the running dashboard for this project. When the launcher is unavailable, links open the saved HTML file.",
+        "version": "0.1.0-beta.7",
+        "notes": "The launcher remembers each project port so task links survive restarts. Open it twice to reuse the running dashboard.",
         "files": ("SKILL.md", "agents/openai.yaml", "assets/board.html", "assets/studio.css",
                   "assets/studio.js", "scripts/board.py", "scripts/studio.py",
                   "scripts/agents.py", "scripts/t3bridge.py"),

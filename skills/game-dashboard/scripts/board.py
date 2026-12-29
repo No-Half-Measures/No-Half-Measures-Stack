@@ -1,6 +1,7 @@
 """Manage a game project's local dashboard with Python 3.9+."""
 import hashlib
 import http.client
+import errno
 import argparse
 import base64
 import io
@@ -280,17 +281,12 @@ def launcher_identity(root, project_id, instance):
     return hashlib.sha256(key.encode()).hexdigest()
 
 
-def dashboard_url(root, project_id):
-    """Use only a verified listener on loopback. Never follow redirects or use a proxy."""
-    fallback = (root/"index.html").as_uri()
+def launcher_records(root, project_id):
     try:
         markers = sorted(root.glob("launcher-*.json"), reverse=True)
     except OSError:
-        return fallback
-    deadline = time.monotonic() + .75
+        return
     for marker in markers:
-        if time.monotonic() >= deadline:
-            break
         if not re.fullmatch(r"launcher-[0-9]{19}-[a-f0-9]{32}\.json", marker.name):
             continue
         try:
@@ -303,17 +299,80 @@ def dashboard_url(root, project_id):
             identity = launcher_identity(root, project_id, marker.stem.split("-")[-1])
             if record["identity"] != identity:
                 continue
+            yield port, identity
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+
+
+def dashboard_url(root, project_id):
+    """Use only a verified listener on loopback. Never follow redirects or use a proxy."""
+    deadline = time.monotonic() + .75
+    checked = {}
+    for port, identity in launcher_records(root, project_id):
+        if time.monotonic() >= deadline:
+            break
+        if port not in checked:
+            checked[port] = None
             conn = http.client.HTTPConnection("127.0.0.1", port, timeout=.2)
             try:
                 conn.request("GET", "/launcher-id")
                 with conn.getresponse() as response:
-                    if response.status == 200 and response.read(65) == identity.encode():
-                        return f"http://127.0.0.1:{port}/"
+                    if response.status == 200:
+                        checked[port] = response.read(65)
+            except (OSError, ValueError, http.client.HTTPException):
+                pass
             finally:
                 conn.close()
-        except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException):
-            continue
-    return fallback
+        if checked[port] == identity.encode():
+            return f"http://127.0.0.1:{port}/"
+    return (root/"index.html").as_uri()
+
+
+class DashboardServer(ThreadingHTTPServer):
+    # Windows SO_REUSEADDR can allow two listeners on the same port.
+    allow_reuse_address = os.name != "nt"
+    allow_reuse_port = False
+
+
+def bind_dashboard(root, project_id, handler, requested):
+    """Reserve ports across projects even while their launchers are closed."""
+    folder = stack_update.state_folder(root).parent / "dashboard-ports"
+    key = launcher_identity(root, project_id, "port")
+    with stack_update.exclusive(folder):
+        path = folder / "projects.json"
+        ports = json.loads(path.read_bytes()) if path.exists() else {}
+        if not isinstance(ports, dict) or any(type(p) is not int or not 1024 <= p <= 65535 for p in ports.values()):
+            raise SystemExit("Invalid dashboard port settings in " + str(path))
+        taken = {port for owner,port in ports.items() if owner != key}
+        if requested in taken:
+            raise SystemExit("Another dashboard has reserved this port. Choose a different port.")
+        preferred = requested or ports.get(key)
+        if not preferred:
+            # Recover the last beta.6 address when its launcher marker survived shutdown.
+            preferred = next((p for p,_ in launcher_records(root,project_id) if p not in taken), None)
+        first = int(key[:8],16) % 12000
+        candidates = [preferred] if preferred else []
+        candidates.extend(18000 + (first + n) % 12000 for n in range(12000))
+        for port in candidates:
+            if port in taken:
+                continue
+            try:
+                server = DashboardServer(("127.0.0.1",port),handler)
+            except OSError as exc:
+                if exc.errno not in (errno.EADDRINUSE,errno.EACCES):
+                    raise
+                if requested:
+                    raise SystemExit(f"Port {port} is busy or unavailable. Close its listener and try again.")
+                continue
+            try:
+                if ports.get(key) != (preferred or port):
+                    ports[key] = preferred or port
+                    save(path, json.dumps(ports,indent=2))
+            except BaseException:
+                server.server_close()
+                raise
+            return server, ports[key]
+        raise SystemExit("No local dashboard port available.")
 
 
 def task_url(base,item):
@@ -640,7 +699,7 @@ def validate(entry, project_id):
 
 
 def read_marks(root,board,changes=None):
-    # Call under the project lock for writes. A new launcher gets a different port.
+    # Call under the project lock for writes.
     path=root/"seen.json"
     if path.is_symlink():
         raise ValueError("Invalid seen file")
@@ -915,14 +974,32 @@ def serve(root,args,data):
                 return self.send_error(400)
             self.reply(json.dumps(snapshot).encode(),"application/json")
 
-    with ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
-        host = "127.0.0.1:" + str(server.server_port)
-        origin = "http://" + host
-        instance=uuid.uuid4().hex
-        identity=launcher_identity(root,data["projectId"],instance)
-        marker=root/f"launcher-{time.time_ns()}-{instance}.json"
-        save(marker,json.dumps(dict(port=server.server_port,identity=identity)))
+    # Serialize discovery and registration so a double-click can't start two servers.
+    with locked(root):
+        live=dashboard_url(root,data["projectId"])
+        if not live.startswith("http://"):
+            server,preferred=bind_dashboard(root,data["projectId"],Handler,args.port)
+            host = "127.0.0.1:" + str(server.server_port)
+            origin = "http://" + host
+            instance=uuid.uuid4().hex
+            identity=launcher_identity(root,data["projectId"],instance)
+            marker=root/f"launcher-{time.time_ns()}-{instance}.json"
+            try:
+                save(marker,json.dumps(dict(port=server.server_port,identity=identity)))
+            except BaseException:
+                server.server_close()
+                raise
+    if live.startswith("http://"):
+        if args.port and live != f"http://127.0.0.1:{args.port}/":
+            raise SystemExit("Close the running dashboard before changing its port.")
+        print(live.rstrip("/"), " Dashboard already running.",flush=True)
+        if not args.no_browser:
+            webbrowser.open(live)
+        return
+    with server:
         try:
+            if server.server_port != preferred:
+                print(f"Port {preferred} is unavailable. Using a temporary address. Restart when port {preferred} is free to restore saved links.",file=sys.stderr)
             print(origin, " Close this window to stop the dashboard.",flush=True)
             if not args.no_browser:
                 webbrowser.open(origin)
@@ -1043,7 +1120,9 @@ def main():
     owner.add_argument("--agent",action="store_true")
     owner.add_argument("--unlock",action="store_true")
     theme.add_argument("--reset",action="store_true")
-    commands.add_parser("serve").add_argument("--no-browser",action="store_true")
+    launch=commands.add_parser("serve")
+    launch.add_argument("--no-browser",action="store_true")
+    launch.add_argument("--port",type=int,help="Remember a specific local port for this project")
     edit = commands.add_parser("set")
     edit.add_argument("id")
     edit.add_argument("--title")
@@ -1077,6 +1156,8 @@ def main():
     shot.add_argument("--caption", required=True)
     shot.add_argument("--item")
     args = parser.parse_args()
+    if args.command=="serve" and args.port is not None and not 1024 <= args.port <= 65535:
+        parser.error("Choose a port between 1024 and 65535.")
     if args.command=="set" and args.note_file is not None:
         try:
             args.note=args.note_file.read_text(encoding="utf-8-sig").rstrip("\r\n")

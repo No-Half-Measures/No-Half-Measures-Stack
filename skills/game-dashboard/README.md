@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.6** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.7** · [MIT license](../../LICENSE)
 
 Game Dashboard keeps tasks and playtest feedback in your game folder. When your agent asks you to test a change, pause a clip and circle the problem. The next time your agent opens the board, it can see your reply and the frame you marked.
 
@@ -9,7 +9,7 @@ The board runs locally. You don't need a dashboard account.
 <!-- repository-tour -->
 [← No Half Measures Stack](../../README.md)
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.6/game-dashboard-0.1.0-beta.6.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.7/game-dashboard-0.1.0-beta.7.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -124,9 +124,13 @@ On Windows, reopen the board with `.game-dashboard/Open dashboard.cmd`. Elsewher
 
 Run `python $board link` for the dashboard or `python $board link DR-02` for a task. Replace DR-02 with your task ID, GUID or an older task link. Agents use these same links in chat.
 
-While **Open dashboard.cmd** or `serve` is running, links open the live board for that project. If several launchers are open, the helper prefers the newest one it can verify. **Copy link** uses the address of the board you have open. If the launcher is offline, the helper links to the saved HTML file.
+The launcher remembers one local port per project on this computer. Open the same project again and your saved task links work at the same address. Opening the launcher twice reuses the running dashboard. The board must be running for HTTP links to work. When it is closed, the helper returns the saved HTML link. **Copy link** uses the board you have open.
 
-Restart older launchers once after updating. The port can change on restart. Ask your agent for a fresh link using the same task ID.
+If another app takes the saved port, the launcher prints a warning and uses a temporary address. Close the other app and restart the launcher to restore your saved links. Copied or moved projects can have different addresses.
+
+### Restore a link from an older version
+
+The launcher can recover the last port if the previous version left a matching launcher record. Otherwise, close the dashboard and run `python $board serve --port 23456` once in the game folder. Replace `23456` with the number after `127.0.0.1:` in your old link. The launcher saves the port if it can open it. Only links using that port will work directly. For other old links, pass the full link in quotes to `python $board link` to get the current address.
 
 ## Requirements and limits
 
