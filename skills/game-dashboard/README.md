@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.3** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.4** · [MIT license](../../LICENSE)
 
 Game Dashboard gives you and your coding agent a shared board inside each game project. Your agent can ask you to test a change. You can pause a clip, circle the problem and send the exact frame back with your answer. The next agent session can pick up where you left off.
 
@@ -9,7 +9,7 @@ No dashboard account or cloud service is required.
 <!-- repository-tour -->
 [← No Half Measures Stack](../../README.md)
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.3/game-dashboard-0.1.0-beta.3.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.4/game-dashboard-0.1.0-beta.4.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>

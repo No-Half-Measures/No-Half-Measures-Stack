@@ -65,8 +65,19 @@
 .leftLabel{left:12px}.rightLabel{right:12px}
 @media(max-width:1140px){
 .withRail{display:block}
-#rail{display:flex;gap:4px;position:static;overflow:auto;height:auto;padding:10px 3%;border-bottom:1px solid var(--edge);scrollbar-width:thin}
-#rail small{display:none}#rail button{width:auto;flex:none}#rail #playGame{order:-1;margin:0}
+#rail{display:flex;align-items:center;gap:4px;position:relative;z-index:5;overflow:visible;height:auto;padding:10px 3%;border:0;border-bottom:1px solid var(--edge)}
+#rail>small{display:none}#rail>button{width:auto;flex:none;min-height:42px;gap:7px}
+#rail #playGame{margin:0 4px 0 0}
+#rail #sectionToggle{margin-left:auto;min-width:0;flex:0 1 auto;justify-content:space-between;border:1px solid var(--edge);padding:9px 12px}
+#sectionToggle span{white-space:normal;overflow-wrap:anywhere}
+#sectionToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#rail #sectionToggle.selected,#rail #sectionToggle[aria-expanded=true]{color:var(--key);background:color-mix(in srgb,var(--key) 12%,transparent)}
+#sectionMenu{position:absolute;right:3%;top:calc(100% - 3px);width:min(292px,94%);max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--edge);padding:8px;border-radius:14px;box-shadow:0 14px 42px #0006}
+#sectionToggle[aria-expanded=false]+#sectionMenu{display:none}
+#rail #sectionMenu small{margin:14px 10px 5px}
+#rail #sectionMenu small:first-child{margin-top:6px}
+#rail #sectionMenu button{min-height:42px}
+#rail button:focus-visible{outline:2px solid var(--key);outline-offset:1px}
 }
 @media(max-width:650px){.metricGrid{grid-template-columns:1fr 1fr}.wikiGrid{display:block}.devCard{padding:14px}.devHeader input{max-width:none}.compareTools label{min-width:100%}.devLine{gap:8px}.devChecks input{min-width:0}#studio .devLine select{max-width:100%}}
 

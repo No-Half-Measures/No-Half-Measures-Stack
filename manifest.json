@@ -3,10 +3,10 @@
     "game-dashboard": {
       "title": "Game Dashboard",
       "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-      "version": "0.1.0-beta.3",
-      "notes": "Daily update notifications, one-click installs, optional automatic updates and local rollback.",
-      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.3/game-dashboard-0.1.0-beta.3.zip",
-      "sha256": "4caa9aa5788619a1b437b15eb958402356460bc4e59a94880d9df77bed4a8e26"
+      "version": "0.1.0-beta.4",
+      "notes": "Compact dashboard navigation for smaller windows, with a More menu and keyboard support.",
+      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.4/game-dashboard-0.1.0-beta.4.zip",
+      "sha256": "0bc73dbcce6bac8b22c09a90184523867201f2b71bc5f7fb4278fb3e49993216"
     }
   }
 }

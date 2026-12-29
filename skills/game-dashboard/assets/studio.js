@@ -37,7 +37,18 @@ function goDev(key){
  $('#original').hidden=key!=='Board'
  devRoot.hidden=key==='Board'
  for(const b of rail.querySelectorAll('[data-page]'))b.setAttribute('aria-pressed',String(b.dataset.page===key))
+ closeSections()
  refreshStudio()
+}
+function closeSections(){
+ const toggle=$('#sectionToggle'),menu=$('#sectionMenu')
+ if(!toggle)return
+ const current=menu.querySelector('[aria-pressed=true]')
+ const focus=menu.contains(document.activeElement)
+ toggle.firstElementChild.textContent=current?devViews[devPage][0]:'More'
+ toggle.classList.toggle('selected',!!current)
+ toggle.setAttribute('aria-expanded','false')
+ if(focus)toggle.focus({preventScroll:true})
 }
 function initStudio(){
  if(d.demo)return
@@ -54,6 +65,55 @@ function initStudio(){
  }
  const play=act(rail,'▶  Play game',()=>launchBuild(d.studio?.builds?.[0]),'primary')
  play.id='playGame'
+ const sections=[...rail.children].filter(el=>el!==play)
+ const toggle=act(rail,'',()=>{
+ const open=toggle.getAttribute('aria-expanded')==='true'
+ toggle.setAttribute('aria-expanded',String(!open))
+ })
+ toggle.id='sectionToggle'
+ toggle.setAttribute('aria-controls','sectionMenu')
+ ui(toggle,'span')
+ toggle.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>')
+ const menu=ui(rail,'div')
+ menu.id='sectionMenu'
+ const compact=matchMedia('(max-width:1140px)'),medium=matchMedia('(min-width:850px)'),small=matchMedia('(min-width:600px)')
+ function layout(){
+ const direct=medium.matches?['Board','Test','Issues','Goals']:small.matches?['Board','Test']:[]
+ const focused=document.activeElement
+ const hadFocus=rail.contains(focused)
+ rail.replaceChildren()
+ menu.replaceChildren()
+ if(compact.matches)rail.append(play)
+ let heading
+ for(const el of sections){
+ if(!compact.matches){rail.append(el);continue}
+ if(el.tagName==='SMALL'){heading=el;continue}
+ if(direct.includes(el.dataset.page)){rail.append(el);continue}
+ if(heading){menu.append(heading);heading=null}
+ menu.append(el)
+ }
+ if(compact.matches)rail.append(toggle,menu)
+ else rail.append(play)
+ closeSections()
+ if(hadFocus){
+ let next=focused
+ if(menu.contains(focused))next=toggle
+ if(focused===toggle&&!compact.matches)next=rail.querySelector('[aria-pressed=true]')
+ next?.focus({preventScroll:true})
+ }
+ }
+ for(const query of [compact,medium,small])query.addEventListener('change',layout)
+ function dismiss(e){
+ if(toggle.getAttribute('aria-expanded')==='true'&&!menu.contains(e.target)&&!toggle.contains(e.target))closeSections()
+ }
+ document.addEventListener('click',dismiss)
+ document.addEventListener('focusin',dismiss)
+ rail.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){
+ e.preventDefault();closeSections()
+ }
+ })
+ layout()
  goDev('Board')
 }
 async function studioRequest(path,body){
