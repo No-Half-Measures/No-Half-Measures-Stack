@@ -11,7 +11,14 @@ No dashboard account or cloud service is required.
 
 **[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.1/game-dashboard-0.1.0-beta.1.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
-![Drift Ridge work board showing a playtest assigned to the player, status filters, a bug and a gallery of game captures](../../docs/game-dashboard/images/board.png)
+<a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../../docs/game-dashboard/images/board.png">
+    <img src="../../docs/game-dashboard/images/tour.gif" alt="Open the Drift Ridge demo. Tour the work board, playtests, timestamped feedback, bugs, before-and-after comparison, milestones and game health.">
+  </picture>
+</a>
+
+[View a still screenshot](../../docs/game-dashboard/images/board.png)
 
 ## Try the demo
 

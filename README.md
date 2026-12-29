@@ -14,7 +14,14 @@ A collection of skills for coding agents. Each skill has its own instructions, e
 
 See what your agent is working on, what’s blocked, and what needs your playtest. In Drift Ridge, compare the morning and dusk screenshots, then open the rider visibility task to mark the exact frame where the helmet disappears.
 
-[![Drift Ridge dashboard showing project progress, a playtest request, feature and bug tracking, and the morning and dusk screenshots](docs/game-dashboard/images/board.png)](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)
+<a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/game-dashboard/images/board.png">
+    <img src="docs/game-dashboard/images/tour.gif" alt="Open the Drift Ridge demo. Tour the work board, playtests, timestamped feedback, bugs, before-and-after comparison, milestones and game health.">
+  </picture>
+</a>
+
+[View a still screenshot](docs/game-dashboard/images/board.png)
 
 **[Feature tour](skills/game-dashboard/README.md#try-the-demo)** · **[Installation](skills/game-dashboard/README.md#install-with-your-agent)** · **[Demo file](docs/game-dashboard/index.html)**
 
