@@ -20,6 +20,8 @@ Share this repository link with your coding agent. It can show available skills,
 
 **[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.11/game-dashboard-0.1.0-beta.11.zip)**
 
+Send a task to **T3 Code**, **Codex**, **Claude Code** or **Antigravity** from the installed dashboard. [See how it works](#send-a-task-to-your-agent).
+
 See what your agent is working on, what’s blocked, and what needs your playtest. In Drift Ridge, compare the morning and dusk screenshots, then open the rider visibility task to mark the exact frame where the helmet disappears.
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
@@ -34,6 +36,24 @@ See what your agent is working on, what’s blocked, and what needs your playtes
 **[Feature tour](skills/game-dashboard/README.md#try-the-demo)** · **[Installation](skills/game-dashboard/README.md#install-with-your-agent)** · **[Demo file](docs/game-dashboard/index.html)**
 
 To try it offline, open `docs/game-dashboard/index.html` in your browser. On GitHub, select **Download raw file** first. The sample game, clip and screenshots are included. Reload to reset your changes.
+
+### Send a task to your agent
+
+Open `.game-dashboard/Open dashboard.cmd` in a trusted game project. Choose a task or bug and expand **Agent sessions**.
+
+- For **T3 Code**, select **Start T3 thread** to use the project's default provider and model.
+- For **Codex**, **Claude Code** or **Antigravity**, choose the agent under **CLI agents** and select **Start session**.
+
+The agent gets the task link and ID, with instructions to check the description, feedback and linked media. Open the session badge to follow progress and answer supported questions. Handle permission prompts in the agent’s own app.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/game-dashboard/images/agent-session.png">
+  <img src="docs/game-dashboard/images/agent-session.gif" alt="Simulated Claude Code session. A developer opens a helmet visibility bug, starts a session, chooses a pale outline and reads what to test at the jump.">
+</picture>
+
+[View the session controls as a still image](docs/game-dashboard/images/agent-session.png)
+
+This example uses a simulated reply. Live sessions require the corresponding local CLI and sign-in, and may incur charges. The browser demo cannot start sessions.
 
 ## Command-line setup
 
