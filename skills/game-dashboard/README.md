@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.7** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.8** · [MIT license](../../LICENSE)
 
 Game Dashboard keeps tasks and playtest feedback in your game folder. When your agent asks you to test a change, pause a clip and circle the problem. The next time your agent opens the board, it can see your reply and the frame you marked.
 
@@ -9,7 +9,7 @@ The board runs locally. You don't need a dashboard account.
 <!-- repository-tour -->
 [← No Half Measures Stack](../../README.md)
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.7/game-dashboard-0.1.0-beta.7.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.8/game-dashboard-0.1.0-beta.8.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -119,6 +119,12 @@ python $board serve
 If detection misses the game, run `python $board mode on` before initialization. Use `mode off` to pause automatic tracking or `mode auto` to restore detection. These preferences are per project.
 
 On Windows, reopen the board with `.game-dashboard/Open dashboard.cmd`. Elsewhere, run the same Python script with `serve`. Close the launcher or press Ctrl+C to stop it. The generated `index.html` also works as a limited file view. Use the launcher for live agent controls, editing existing descriptions, asset previews and game launches.
+
+## Switch work list views
+
+Select **Compact** beside **Work list** to show one row per task. Each row shows the title and status. Select a row to open the full task, including screenshots and agent sessions. Select **Compact** again to bring back the detailed cards.
+
+Your browser remembers the view for each project when local storage is available. **Reset** clears the work list filters and keeps your view. The public demo resets on reload.
 
 ## Open a task from chat
 

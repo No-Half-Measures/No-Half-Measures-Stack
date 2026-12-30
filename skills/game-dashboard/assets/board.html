@@ -198,7 +198,9 @@ body:is([data-style=summit1g],[data-style=xqc]) #ridge h1{max-width:60%;font-siz
 </details>
 <div id="ridge"><canvas width="600" height="90" aria-hidden="true"></canvas><h1></h1><div id="progress"><meter min="0" max="1" aria-label="Completion"></meter><span id="summary"></span></div></div><div id="original"><nav aria-label="Filter by status"></nav><div id="notice" role="status"></div>
 <div id="mine" hidden><div class="line"><h2>Your tasks</h2><span id="due"></span></div><div id="assignments"></div></div>
-<section><div><div class="line"><h2>Work list</h2><input type="search" aria-label="Search work" placeholder="Search work or GUID"><select aria-label="Type"><option value="">All types</option><option>Feature</option><option>Task</option><option>Bug</option><option>Issue</option></select><button id="clear">Reset</button></div>
+<section><div id="workList"><div class="line" id="workTools"><h2>Work list</h2>
+<button id="compact" type="button" aria-pressed="false" aria-controls="tasks"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg>Compact</button>
+<input id="workSearch" type="search" autocomplete="off" aria-label="Search work" placeholder="Search work or GUID"><select id="workType" autocomplete="off" aria-label="Type"><option value="">All types</option><option>Feature</option><option>Task</option><option>Bug</option><option>Issue</option></select><button id="clear">Reset</button></div>
 <div id="changes" hidden><button id="onlyChanged" aria-pressed="false"></button><button id="markSeen">Mark all as seen</button></div>
 <div id="readError" role="status"></div><div id="tasks"></div><details><summary>Recent changes</summary><div id="log"></div></details></div>
 <aside><div class="line"><h2>Screenshots</h2><span id="count"></span></div><div id="gallery"></div></aside></section>
@@ -482,14 +484,40 @@ $('#onlyChanged').onclick=()=>{onlyChanged=!onlyChanged;draw()}
 $('#markSeen').onclick=()=>markRead(rows.map(([,t])=>t))
 
 
+const workSearch=$('#workSearch'),workType=$('#workType'),compactButton=$('#compact')
+const compactKey='compact-work-'+d.projectId
+let compact=false
+try{compact=localStorage.getItem(compactKey)==='1'}catch{}
+compactButton.onclick=()=>{
+ compact=!compact
+ try{localStorage.setItem(compactKey,compact?'1':'0')}catch{}
+ draw()
+}
+function compactRow(area,id,t){
+ const row=taskAnchor(area,id,null)
+ row.className='compactRow'
+ row.dataset.status=t.status
+ row.style.setProperty('--tone',tones[t.status])
+ row.title=id+' · '+t.kind+' · '+t.priority+' · '+t.title
+ const mark=add(row,'span',{done:'✓',active:'●',blocked:'!',review:'?',planned:''}[t.status])
+ mark.className='compactMark'
+ mark.setAttribute('aria-hidden','true')
+ const name=add(row,'span')
+ name.className='compactName'
+ flagChange(row,name,t)
+ add(name,'span',t.title)
+ add(row,'span',labels[t.status]).className='compactStatus'
+}
 function draw(){
  updateCounts()
+ compactButton.setAttribute('aria-pressed',String(compact))
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',status===b.dataset.key))
- const area=$('#tasks'), q=$('input').value.trim().toLowerCase().split('#task=').pop(), type=$('select').value.toLowerCase()
+ const area=$('#tasks'), q=workSearch.value.trim().toLowerCase().split('#task=').pop(), type=workType.value.toLowerCase()
  area.replaceChildren()
  for(const [id,t] of rows){
  if(onlyChanged&&!changeOf(t))continue
  if((type&&t.kind!==type)||(status!=='all'&&t.status!==status)||![id,t.guid,t.title,t.note,t.priority,t.kind].join(' ').toLowerCase().includes(q))continue
+ if(compact){compactRow(area,id,t);continue}
  const row=add(area,'article'), body=add(row,'div')
  flagChange(row,body,t)
  row.dataset.icon={task:'✓',feature:'✦',bug:'⚠',issue:'!'}[t.kind]
@@ -511,8 +539,8 @@ function draw(){
  if(!d.demo&&document.body.dataset.token)queueMicrotask(showLocalBadges)
  if(!area.children.length)add(area,'p',rows.length?'No matches. Try a different search or reset the filters.':'Choose Add work to create your first task.')
 }
-$('input').oninput=$('select').onchange=draw
-$('#clear').onclick=()=>{onlyChanged=false;status='all';$('input').value=$('select').value='';draw()}
+workSearch.oninput=workType.onchange=draw
+$('#clear').onclick=()=>{onlyChanged=false;status='all';workSearch.value=workType.value='';draw()}
 draw()
 function renderLog(){
  $('#log').replaceChildren()

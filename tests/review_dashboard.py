@@ -11,6 +11,35 @@ BOARD = ROOT / "skills/game-dashboard/scripts/board.py"
 DEMO = ROOT / "docs/game-dashboard/index.html"
 
 
+def review_work_list(page, project):
+    def task(key, kind, title):
+        subprocess.run([sys.executable, "-B", BOARD, "--project", project, "--game",
+                        "set", key, "--kind", kind, "--title", title], check=True)
+
+    task("jump", "bug", "Jump height")
+    task("camera", "feature", "Follow the player")
+    page.goto((Path(project) / ".game-dashboard/index.html").as_uri())
+    page.reload()
+    assert page.locator("#tasks article").count() == 2
+    page.click("#compact")
+    page.reload()
+    assert page.locator("#compact").get_attribute("aria-pressed") == "true"
+    assert page.locator(".compactRow").count() == 2
+    page.select_option("#workType", "Bug")
+    assert page.locator(".compactRow").count() == 1
+    page.fill("#workSearch", "camera")
+    assert page.locator(".compactRow").count() == 0
+    page.click("#clear")
+    assert page.input_value("#updateMode") == "notify"
+    assert page.locator(".compactRow").count() == 2
+    page.locator(".compactRow").filter(has_text="Jump height").click()
+    assert page.inner_text("#taskTitle") == "Jump height"
+    page.click("#dismissThread")
+    page.click("#compact")
+    assert page.locator("#tasks article").count() == 2
+    print("Work list refresh, compact preference, filters and task links checked")
+
+
 def review(page, source, width, empty):
     page.set_viewport_size({"width": width, "height": 860})
     page.goto(source.as_uri())
@@ -38,6 +67,11 @@ def review(page, source, width, empty):
             assert page.inner_text("#hint") and not page.inner_text("#hint").startswith("Saved")
             page.click("#cancel")
             if not empty:
+                assert page.locator("#tasks article").count() > 0
+                page.click("#compact")
+                assert page.locator(".compactRow").count() > 0
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                page.click("#compact")
                 page.get_by_text("Give feedback", exact=True).click()
                 assert page.is_visible("#feedbackForm")
                 page.click("#dismissThread")
@@ -56,6 +90,7 @@ def main():
         for width in (390, 880, 1280):
             review(page, DEMO, width, False)
             review(page, Path(project) / ".game-dashboard/index.html", width, True)
+        review_work_list(page, project)
         assert not errors, errors
         browser.close()
 
