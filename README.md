@@ -15,6 +15,15 @@ Share this repository link with your coding agent. It can show available skills,
 | Skill | What it does | Version |
 | --- | --- | --- |
 | [Game Dashboard](skills/game-dashboard/README.md) | Track game development, review footage and send playtest feedback to your agent. | 0.1.0-beta.14 |
+| [Make No Mistakes](skills/make-no-mistakes/README.md) | Choose focused checks, regression tests or independent code reviewers. | 0.1.0-beta.1 |
+
+### Make No Mistakes
+
+*Because apparently you have to tell it.*
+
+> Bro, make no mistakes. Fix the volume slider so mute survives a restart.
+
+One skill, three modes. **Make no mistakes** checks the fix and nearby behavior. **Seriously, make no mistakes** adds edge cases and regression tests. **Bro, make no mistakes** adds two independent reviewers when available. [See examples and installation instructions](skills/make-no-mistakes/README.md).
 
 ### Game Dashboard
 
@@ -95,6 +104,6 @@ See [how updates work](skills/game-dashboard/README.md#skill-updates) or [add up
 - [docs/](docs/) contains the demo catalog and screenshots.
 - [examples/](examples/) contains the sample media and the demo generator.
 
-Run `python package.py` to build the standalone Game Dashboard ZIP under `dist/`. Run `python examples/build_demo.py` to rebuild its offline demo and `python -m unittest discover -s tests` to check the release.
+Run `python package.py game-dashboard` or `python package.py make-no-mistakes` to build a standalone ZIP under `dist/`. Run `python examples/build_demo.py` to rebuild the Game Dashboard demo and `python -m unittest discover -s tests` to check the release.
 
 [MIT license](LICENSE)

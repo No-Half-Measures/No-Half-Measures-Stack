@@ -1,0 +1,4 @@
+interface:
+  display_name: "Make No Mistakes"
+  short_description: "Check fixes, regressions and edge cases in three modes"
+  default_prompt: "Use $make-no-mistakes to verify this fix and report what remains untested."

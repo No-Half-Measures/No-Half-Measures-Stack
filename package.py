@@ -7,6 +7,13 @@ from shared.stack_update import fingerprint, release_url, sha, version
 
 ROOT = Path(__file__).resolve().parent
 SKILLS = {
+    "make-no-mistakes": {
+        "title": "Make No Mistakes",
+        "description": "Verify code changes with focused checks, regression tests or independent reviewers.",
+        "version": "0.1.0-beta.1",
+        "notes": "First release with Standard, Seriously and Bro modes for implementation and review.",
+        "files": ("SKILL.md", "agents/openai.yaml"),
+    },
     "game-dashboard": {
         "title": "Game Dashboard",
         "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",

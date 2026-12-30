@@ -7,6 +7,7 @@ from unittest.mock import patch
 import zipfile
 
 import install
+from package import build
 from shared import stack_update as stack
 
 
@@ -106,6 +107,18 @@ class GuidedInstallTest(unittest.TestCase):
         result = install.install(self.catalog,["first"],self.dest)
         self.assertEqual(result[0]["status"],"failed")
         self.assertFalse((self.dest/"first").exists())
+
+    def test_make_no_mistakes_release(self):
+        slug = "make-no-mistakes"
+        catalog = install.catalog()
+        self.downloads[catalog[slug]["url"]] = build(slug).read_bytes()
+        result, = install.install(catalog, [slug], self.dest)
+        self.assertEqual(result["status"], "installed", result)
+        folder = self.dest / slug
+        stack.verify(folder, stack.metadata(folder))
+        for key in ("SKILL.md", "agents/openai.yaml", "scripts/stack_update.py"):
+            self.assertTrue((folder / key).is_file())
+        self.assertFalse((self.dest / "game-dashboard").exists())
 
     def test_published_catalog(self):
         for slug,entry in install.catalog().items():
