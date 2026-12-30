@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.13** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.14** · [MIT license](../../LICENSE)
 
 Game Dashboard keeps tasks and playtest feedback in your game folder. When your agent asks you to test a change, pause a clip and circle the problem. The next time your agent opens the board, it can see your reply and the frame you marked.
 
@@ -11,7 +11,7 @@ The board runs locally. You don't need a dashboard account.
 
 Send a task to **T3 Code**, **Codex**, **Claude Code** or **Antigravity** from the installed dashboard. [See how it works](#send-a-task-to-your-agent).
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.13/game-dashboard-0.1.0-beta.13.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.14/game-dashboard-0.1.0-beta.14.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -163,7 +163,7 @@ Both views show **In progress** first, then **To verify**, **Blocked**, **Planne
 
 Expand **Completed tasks** at the bottom to see finished work. Searching or filtering for matching tasks opens that section automatically.
 
-In the local launcher, linked tasks show a live badge for each provider. **Waiting for you** takes priority over other sessions from the same provider. Select a CLI badge to read or reply, or a linked T3 badge to open the thread in T3 Code. The task status stays separate from the agent’s status.
+In the local launcher, linked tasks show a live badge for each provider alongside priority and status. **Waiting for you** takes priority over other sessions from the same provider. Select a CLI badge to read or reply, or a linked T3 badge to open the thread in T3 Code. The task status stays separate from the agent’s status.
 
 Your browser remembers the view for each project when local storage is available. **Reset** clears the work list filters and keeps your view. The public demo resets on reload.
 

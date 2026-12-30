@@ -14,11 +14,11 @@ Share this repository link with your coding agent. It can show available skills,
 
 | Skill | What it does | Version |
 | --- | --- | --- |
-| [Game Dashboard](skills/game-dashboard/README.md) | Track game development, review footage and send playtest feedback to your agent. | 0.1.0-beta.13 |
+| [Game Dashboard](skills/game-dashboard/README.md) | Track game development, review footage and send playtest feedback to your agent. | 0.1.0-beta.14 |
 
 ### Game Dashboard
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.13/game-dashboard-0.1.0-beta.13.zip)**
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.14/game-dashboard-0.1.0-beta.14.zip)**
 
 Send a task to **T3 Code**, **Codex**, **Claude Code** or **Antigravity** from the installed dashboard. [See how it works](#send-a-task-to-your-agent).
 

@@ -208,6 +208,19 @@ def review_agent_badges(page, project):
         page.click("#compact")
         assert page.locator("#tasks article .threadBadge").count() == 4
         page.click("#compact")
+        # One linked agent should fit the same lines as an unlinked task.
+        runs[:] = [dict(runs[0], guid=board["items"]["camera"]["guid"])]
+        page.evaluate("pollAgents(true)")
+        cli = page.locator(".compactRow").filter(has_text="Follow the player")
+        for width in (1280, 390, 320):
+            page.set_viewport_size({"width": width, "height": 844})
+            for task in (row, cli):
+                badge = task.locator(".threadBadge").bounding_box()
+                status = task.locator(".compactStatus").bounding_box()
+                assert badge["y"] <= status["y"] + status["height"]/2 <= badge["y"] + badge["height"]
+                assert task.bounding_box()["height"] <= (44 if width == 1280 else 60)
+        row.locator(".compactName").evaluate("el => el.textContent += ' at the edge of the moving platform'.repeat(4)")
+        assert row.evaluate("el => el.scrollWidth <= el.clientWidth")
         row.locator(".compactName").click()
         assert page.inner_text("#taskTitle") == "Jump height"
         page.click("#dismissThread")

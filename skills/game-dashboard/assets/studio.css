@@ -20,35 +20,47 @@
  #workSearch{grid-column:1/-1}
 }
 #tasks .compactRow{
- display:grid;grid-template-columns:18px minmax(0,1fr) 88px 84px;align-items:center;
+ display:grid;grid-template-columns:18px minmax(0,1fr) fit-content(40%) 74px 78px;
+ grid-template-areas:"icon title agents priority status";align-items:center;
  gap:10px;min-height:44px;padding:7px 8px;position:relative;
  text-decoration:none;color:inherit;font-size:var(--body);border-radius:7px
 }
 .compactRow svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.compactRow>svg{color:var(--dim)}
+.compactRow>svg{grid-area:icon;color:var(--dim)}
 .urgency,.compactStatus{font:600 var(--caption) "Segoe UI",sans-serif}
-.urgency{display:flex;align-items:center;justify-content:flex-end;gap:3px;text-transform:capitalize;color:var(--dim)}
+.urgency{grid-area:priority;display:flex;align-items:center;justify-content:flex-end;gap:3px;text-transform:capitalize;color:var(--dim)}
 .compactRow:is([data-priority=critical],[data-priority=high]) .urgency{color:var(--urgent)}
 .urgency svg{stroke-width:3}
-.compactStatus{text-align:right;color:var(--tone)}
+.compactStatus{grid-area:status;text-align:right;color:var(--tone)}
 @container (max-width:540px){
- #tasks .compactRow{grid-template-columns:16px minmax(0,1fr) auto;gap:3px 9px;padding:7px 4px}
- .compactRow>svg{grid-row:1/3;align-self:start;margin-top:2px}
- .compactName{grid-column:2/4}
- .urgency{grid-column:2;justify-content:start}
+ #tasks .compactRow{
+  grid-template-columns:16px auto minmax(0,1fr) auto;
+  grid-template-areas:"icon title title title" ". priority agents status";
+  gap:3px 8px;padding:6px 4px
+ }
+ .compactRow>svg{align-self:start;margin-top:2px}
+ .urgency{justify-content:start}
 }
 .compactRow[data-status=done] .compactName{color:var(--dim)}
 .compactRow[data-status=active] .compactName{font-weight:700}
-.compactName{overflow-wrap:anywhere;color:inherit;text-decoration:none}
+.compactName{grid-area:title;overflow-wrap:anywhere;color:inherit;text-decoration:none}
 .compactName::after{content:"";position:absolute;inset:0;border-radius:7px}
 .compactAgents{display:none}
 .compactAgents:has(.threadBadge){
- display:flex;grid-column:2/-1;gap:5px;flex-wrap:wrap;min-width:0
+ display:flex;grid-area:agents;justify-content:flex-end;gap:4px;flex-wrap:wrap;min-width:0
 }
 .compactAgents .providerBadges{display:contents}
 .compactAgents .threadBadge{
- position:relative;max-width:100%;border:0;padding:4px 8px;
+ position:relative;max-width:100%;border:0;padding:3px 6px;overflow-wrap:anywhere;
  font:600 var(--caption)/1.4 "Segoe UI",sans-serif
+}
+@container (max-width:540px){
+ .compactAgents:has(.threadBadge){justify-content:center}
+ .compactAgents .threadBadge{padding:1px 4px}
+}
+@container (max-width:365px){
+ #tasks .compactRow{column-gap:5px}
+ .compactAgents .threadBadge{letter-spacing:-.2px}
 }
 .compactAgents .threadBadge[data-phase=input]{order:-2}
 .compactAgents .threadBadge[data-phase=blocked]{order:-1}

@@ -3,10 +3,10 @@
     "game-dashboard": {
       "title": "Game Dashboard",
       "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-      "version": "0.1.0-beta.13",
-      "notes": "Compact rows show live T3 Code and CLI session status. Select a badge to open the linked thread or session.",
-      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.13/game-dashboard-0.1.0-beta.13.zip",
-      "sha256": "4ada285f5e63a4aff142652530816c189542ef18fa1f7ddcd455eabb214d23a5"
+      "version": "0.1.0-beta.14",
+      "notes": "Agent badges sit inline with task priority and status in Compact view, including on narrow screens.",
+      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.14/game-dashboard-0.1.0-beta.14.zip",
+      "sha256": "979fde2d854d14278a180bd62f37c32474f4ae7fbae7cf9cecc8bb14c59a654e"
     }
   }
 }

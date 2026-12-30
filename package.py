@@ -10,8 +10,8 @@ SKILLS = {
     "game-dashboard": {
         "title": "Game Dashboard",
         "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-        "version": "0.1.0-beta.13",
-        "notes": "Compact rows show live T3 Code and CLI session status. Select a badge to open the linked thread or session.",
+        "version": "0.1.0-beta.14",
+        "notes": "Agent badges sit inline with task priority and status in Compact view, including on narrow screens.",
         "files": ("SKILL.md", "agents/openai.yaml",
                   "references/themes.md", "references/video.md", "references/agent-sessions.md",
                   "assets/board.html", "assets/studio.css",
