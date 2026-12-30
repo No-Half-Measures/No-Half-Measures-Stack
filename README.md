@@ -15,7 +15,7 @@ Share this repository link with your coding agent. It can show available skills,
 | Skill | What it does | Version |
 | --- | --- | --- |
 | [Game Dashboard](skills/game-dashboard/README.md) | Track game development, review footage and send playtest feedback to your agent. | 0.1.0-beta.14 |
-| [Make No Mistakes](skills/make-no-mistakes/README.md) | Choose focused checks, regression tests or independent code reviewers. | 0.1.0-beta.1 |
+| [Make No Mistakes](skills/make-no-mistakes/README.md) | Choose focused checks, regression tests or independent code reviewers. | 0.1.0-beta.2 |
 
 ### Make No Mistakes
 

@@ -10,8 +10,8 @@ SKILLS = {
     "make-no-mistakes": {
         "title": "Make No Mistakes",
         "description": "Verify code changes with focused checks, regression tests or independent reviewers.",
-        "version": "0.1.0-beta.1",
-        "notes": "First release with Standard, Seriously and Bro modes for implementation and review.",
+        "version": "0.1.0-beta.2",
+        "notes": "The README links to the xQc vibe coding clip that inspired Make No Mistakes. All three modes work as before.",
         "files": ("SKILL.md", "agents/openai.yaml"),
     },
     "game-dashboard": {

@@ -1,6 +1,6 @@
 {
   "name": "make-no-mistakes",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "files": {
     "SKILL.md": [
       "856f9a3b34eb321b01b8e7a6161a218e2ee38f9a96efe9a3b88b9362588312f5"
@@ -12,7 +12,7 @@
       "1a803736d60e16f4dea5e0cbe95175b8d0638cf6082117ad820fa627c541ab17"
     ],
     "README.md": [
-      "5a5d07c51001db24dd1d51fb2038d7bee9a2974267b721f2fa7dbaf41dd99cf5"
+      "c8f89b62b25c636fc07d36fb2a7d0991da99064a0a0d1558713d195b5daaf912"
     ],
     "LICENSE": [
       "0ac5c762d977f2e3d0c012533e21a8a2a4e5e3b24c6dce50bc3b0f37b9d0647f"

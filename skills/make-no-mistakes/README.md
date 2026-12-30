@@ -2,6 +2,14 @@
 
 *Because apparently you have to tell it.*
 
+## From xQc’s vibe coding stream to a code review skill
+
+While building a Roblox game with Claude Code, streamer xQc gave the AI [one simple instruction](https://www.youtube.com/watch?v=sOTJA_XfWUA) — “Make no mistakes.”
+
+We took the meme literally. Say it to Codex or Claude Code with this skill installed, and your agent checks the fix, looks for regressions and tells you what it couldn’t verify. Add “bro” and you can get two more reviewers in on the joke.
+
+## Choose a mode
+
 Add one of these phrases to a coding request. Each level includes the checks above it.
 
 | Mode | Example request | What the agent checks |
