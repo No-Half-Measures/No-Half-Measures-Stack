@@ -21,6 +21,8 @@ Share this repository link with your coding agent. It can show available skills,
 
 *Because apparently you have to tell it.*
 
+The name comes from [xQc’s “Make no mistakes” vibe coding clip](https://www.youtube.com/watch?v=sOTJA_XfWUA). The streamer was building a Roblox game with Claude Code. We took him literally and turned the meme into a code review skill for Codex and Claude Code.
+
 > Bro, make no mistakes. Fix the volume slider so mute survives a restart.
 
 One skill, three modes. **Make no mistakes** checks the fix and nearby behavior. **Seriously, make no mistakes** adds edge cases and regression tests. **Bro, make no mistakes** adds two independent reviewers when available. [See examples and installation instructions](skills/make-no-mistakes/README.md).
