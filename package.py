@@ -10,8 +10,8 @@ SKILLS = {
     "game-dashboard": {
         "title": "Game Dashboard",
         "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-        "version": "0.1.0-beta.11",
-        "notes": "The redesigned board shows type and priority in compact rows, folds assignments into one strip and keeps game art proportional on phones.",
+        "version": "0.1.0-beta.12",
+        "notes": "Your tasks excludes completed assignments from its count and preview. Resolved threads remain available in the archive.",
         "files": ("SKILL.md", "agents/openai.yaml",
                   "references/themes.md", "references/video.md", "references/agent-sessions.md",
                   "assets/board.html", "assets/studio.css",

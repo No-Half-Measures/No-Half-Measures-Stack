@@ -1,5 +1,6 @@
 """Optional UI review. Run after rebuilding the demo, with Playwright and Edge installed."""
 from pathlib import Path
+import json
 import subprocess
 import sys
 import tempfile
@@ -114,6 +115,38 @@ def review(page, source, width, empty):
     print(width, "empty" if empty else "demo", len(sections), "views checked")
 
 
+def review_assignment_counts(page):
+    source = DEMO.read_text(encoding="utf8")
+    before, data = source.split('<script type="application/json" id="data">', 1)
+    raw, after = data.split("</script>", 1)
+    board = json.loads(raw)
+    threads = board["threads"]
+    items = board["items"]
+    def show(due, title, tests, issues):
+        page.goto("about:blank")
+        page.set_content(before + '<script type="application/json" id="data">' +
+                         json.dumps(board) + "</script>" + after)
+        assert page.inner_text("#due") == due
+        assert page.inner_text("#nextAssignment") == title
+        for key, count in [("Test", tests), ("Issues", issues)]:
+            assert page.locator(f'[data-page="{key}"] .railCount').text_content() == (str(count) if count else "")
+    threads["DR-02"] = [dict(author="dashboard", text="Looks good.", updated=board["updated"])]
+    threads["DR-05"] = [dict(author="agent", state="done", text="Fixed.", updated=board["updated"])]
+    items["DR-02"]["status"] = "done"
+    show("1 waiting", items["DR-01"]["title"], 1, 1)
+    threads["DR-01"][-1]["state"] = "working"
+    items["DR-01"]["status"] = "active"
+    show("1 open", items["DR-01"]["title"], 0, 1)
+    items["DR-01"]["status"] = "done"
+    show("0 open", "", 0, 1)
+    assert page.locator("#assignments details .assignment").count() == 3
+    assert page.locator("#completedTasks summary span").text_content() == "4"
+    assert page.inner_text("#summary") == "4 of 6 done"
+    items["DR-05"].update(status="review", updated="2026-03-01T12:00:00Z")
+    show("1 waiting", items["DR-05"]["title"], 1, 1)
+    print("Assignment archive, open work, playtests, issues, progress and reopening checked")
+
+
 def review_themes(browser):
     source = DEMO.read_text(encoding="utf8")
     for style in ("default", "arcade", "cozy", "fantasy", "scifi", "summit1g", "xqc"):
@@ -159,6 +192,7 @@ def main():
             review(page, DEMO, width, False)
             review(page, Path(project) / ".game-dashboard/index.html", width, True)
         review_work_list(page, project)
+        review_assignment_counts(page)
         review_themes(browser)
         assert not errors, errors
         browser.close()

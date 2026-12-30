@@ -14,11 +14,11 @@ Share this repository link with your coding agent. It can show available skills,
 
 | Skill | What it does | Version |
 | --- | --- | --- |
-| [Game Dashboard](skills/game-dashboard/README.md) | Track game development, review footage and send playtest feedback to your agent. | 0.1.0-beta.11 |
+| [Game Dashboard](skills/game-dashboard/README.md) | Track game development, review footage and send playtest feedback to your agent. | 0.1.0-beta.12 |
 
 ### Game Dashboard
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.11/game-dashboard-0.1.0-beta.11.zip)**
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.12/game-dashboard-0.1.0-beta.12.zip)**
 
 Send a task to **T3 Code**, **Codex**, **Claude Code** or **Antigravity** from the installed dashboard. [See how it works](#send-a-task-to-your-agent).
 
@@ -46,6 +46,21 @@ Open `.game-dashboard/Open dashboard.cmd` in a trusted game project. Choose a ta
 
 The agent gets the task link and ID, with instructions to check the description, feedback and linked media. Open the session badge to follow progress and answer supported questions. Handle permission prompts in the agent’s own app.
 
+#### T3 Code
+
+Start a thread for the checkpoint task, answer the agent’s question about where to move it, then select the status badge to open the linked thread in T3 Code.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/game-dashboard/images/t3-thread.png">
+  <img src="docs/game-dashboard/images/t3-thread.gif" alt="Simulated T3 Code thread. The developer starts a thread, sees Waiting for you, chooses After the landing and gets confirmation that the answer was delivered.">
+</picture>
+
+[View the T3 Code question as a still image](docs/game-dashboard/images/t3-thread.png)
+
+#### Codex, Claude Code and Antigravity
+
+Choose a CLI agent and start a session. This example shows Claude Code working on a helmet visibility bug.
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/game-dashboard/images/agent-session.png">
   <img src="docs/game-dashboard/images/agent-session.gif" alt="Simulated Claude Code session. A developer opens a helmet visibility bug, starts a session, chooses a pale outline and reads what to test at the jump.">
@@ -53,7 +68,7 @@ The agent gets the task link and ID, with instructions to check the description,
 
 [View the session controls as a still image](docs/game-dashboard/images/agent-session.png)
 
-This example uses a simulated reply. Live sessions require the corresponding local CLI and sign-in, and may incur charges. The browser demo cannot start sessions.
+Both examples use simulated sessions. Live sessions require the corresponding local CLI and sign-in, and may incur charges. The browser demo cannot start sessions.
 
 ## Command-line setup
 

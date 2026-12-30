@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.11** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.12** · [MIT license](../../LICENSE)
 
 Game Dashboard keeps tasks and playtest feedback in your game folder. When your agent asks you to test a change, pause a clip and circle the problem. The next time your agent opens the board, it can see your reply and the frame you marked.
 
@@ -11,7 +11,7 @@ The board runs locally. You don't need a dashboard account.
 
 Send a task to **T3 Code**, **Codex**, **Claude Code** or **Antigravity** from the installed dashboard. [See how it works](#send-a-task-to-your-agent).
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.11/game-dashboard-0.1.0-beta.11.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.12/game-dashboard-0.1.0-beta.12.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -31,6 +31,21 @@ Open `.game-dashboard/Open dashboard.cmd` in a trusted game project. Choose a ta
 
 The agent gets the task link and ID, with instructions to check the description, feedback and linked media. Open the session badge to follow progress and answer supported questions. Handle permission prompts in the agent’s own app.
 
+### T3 Code
+
+Start a thread for the checkpoint task, answer the agent’s question about where to move it, then select the status badge to open the linked thread in T3 Code.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="../../docs/game-dashboard/images/t3-thread.png">
+  <img src="../../docs/game-dashboard/images/t3-thread.gif" alt="Simulated T3 Code thread. The developer starts a thread, sees Waiting for you, chooses After the landing and gets confirmation that the answer was delivered.">
+</picture>
+
+[View the T3 Code question as a still image](../../docs/game-dashboard/images/t3-thread.png)
+
+### Codex, Claude Code and Antigravity
+
+Choose a CLI agent and start a session. This example shows Claude Code working on a helmet visibility bug.
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="../../docs/game-dashboard/images/agent-session.png">
   <img src="../../docs/game-dashboard/images/agent-session.gif" alt="Simulated Claude Code session. A developer opens a helmet visibility bug, starts a session, chooses a pale outline and reads what to test at the jump.">
@@ -38,7 +53,7 @@ The agent gets the task link and ID, with instructions to check the description,
 
 [View the session controls as a still image](../../docs/game-dashboard/images/agent-session.png)
 
-This example uses a simulated reply. Live sessions require the corresponding local CLI and sign-in, and may incur charges. The browser demo cannot start sessions.
+Both examples use simulated sessions. Live sessions require the corresponding local CLI and sign-in, and may incur charges. The browser demo cannot start sessions.
 
 ## Try the demo
 
@@ -142,7 +157,7 @@ On Windows, reopen the board with `.game-dashboard/Open dashboard.cmd`. Elsewher
 
 ## Switch work list views
 
-The work list starts in **Compact** view. Each row shows a type icon, title, priority and status. Red double and single chevrons mark critical and high priority. Expand **Your tasks** to see feedback requests and clips. Select a row to open the full task. Use the list icon beside **Work list** to switch between compact rows and detailed cards.
+The work list starts in **Compact** view. Each row shows a type icon, title, priority and status. Red double and single chevrons mark critical and high priority. Expand **Your tasks** to see feedback requests and clips. Completed assignments stay under **Resolved tasks** and are excluded from the count. Select a row to open the full task. Use the list icon beside **Work list** to switch between compact rows and detailed cards.
 
 Both views show **In progress** first, then **To verify**, **Blocked**, **Planned** and **Done**. Within each status, higher priorities come first, then the most recently updated tasks.
 

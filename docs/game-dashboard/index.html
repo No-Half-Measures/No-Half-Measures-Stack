@@ -1203,9 +1203,10 @@ function mergeFeedback(m){
 }
 for(const m of localFeedback())mergeFeedback(m)
 function taskState(id){
- const last=threads[id].at(-1)
+ const item=d.items[id],last=threads[id].at(-1)
+ if(item.status==='done')return 'Resolved'
  if(last.author!=='agent')return 'Sent to agent'
- if(d.items[id].status==='done')return 'Resolved'
+ if(item.status==='review'&&item.updated>last.updated&&last.state!=='retest')return 'Your turn'
  return {working:'Agent working',test:'Your turn',retest:'Retest requested',done:'Resolved'}[last.state]
 }
 function assignments(){
@@ -1215,9 +1216,10 @@ function assignments(){
  $('#mine').hidden=!ids.length
  const rank=id=>({'Your turn':0,'Retest requested':0,'Sent to agent':1,'Agent working':2,'Resolved':3})[taskState(id)]
  ids.sort((a,b)=>rank(a)-rank(b))
- const waiting=ids.filter(id=>rank(id)===0).length
- $('#due').textContent=waiting?waiting+' waiting':ids.length+' total'
- $('#nextAssignment').textContent=ids.length?d.items[ids[0]].title:''
+ const open=ids.filter(id=>rank(id)!==3)
+ const waiting=open.filter(id=>rank(id)===0).length
+ $('#due').textContent=waiting?waiting+' waiting':open.length+' open'
+ $('#nextAssignment').textContent=open.length?d.items[open[0]].title:''
  let archive
  for(const id of ids){
  const messages=threads[id],last=messages.at(-1)
@@ -1671,7 +1673,7 @@ function playClip(src,title,task=null,upload=null,owner=null,slot=0,start=null){
  sandboxStorage.setItem(feedbackKey,JSON.stringify([...localFeedback(),light(message)]))
  }catch(e){if(d.demo)throw e}
  }
- mergeFeedback(message);draw();assignments();refresh()
+ mergeFeedback(message);draw();assignments();refresh();refreshStudio()
  if(replyBox.open&&currentTask===task){
  const line=add($('#messages'),'div');line.className='user'
  add(line,'p',entry.text);clipLinks(line,message,d.items[task].title,task)
@@ -2521,10 +2523,8 @@ function knownIssues(){
 }
 function tests(){
  return rows.filter(([key,t])=>{
- const last=threads[key]?.at(-1)
- if(t.status==='done')return false
- if(last?.author==='agent'&&['test','retest'].includes(last.state))return true
- return t.status==='review'&&(!last||t.updated>last.updated&&last.author==='agent')
+ if(!threads[key]?.length)return t.status==='review'
+ return ['Your turn','Retest requested'].includes(taskState(key))
  })
 }
 function playtests(){

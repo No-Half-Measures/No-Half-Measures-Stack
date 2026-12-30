@@ -236,10 +236,8 @@ function knownIssues(){
 }
 function tests(){
  return rows.filter(([key,t])=>{
- const last=threads[key]?.at(-1)
- if(t.status==='done')return false
- if(last?.author==='agent'&&['test','retest'].includes(last.state))return true
- return t.status==='review'&&(!last||t.updated>last.updated&&last.author==='agent')
+ if(!threads[key]?.length)return t.status==='review'
+ return ['Your turn','Retest requested'].includes(taskState(key))
  })
 }
 function playtests(){
