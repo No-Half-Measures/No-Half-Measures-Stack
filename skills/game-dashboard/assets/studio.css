@@ -1,5 +1,5 @@
 .withRail{max-width:1590px;margin:auto;display:grid;grid-template-columns:212px minmax(0,1fr);--key:var(--accent,#baa3ff);--surface:var(--panel,#1a1c36)}
-.withRail main{width:100%;min-width:0;padding-inline:3.2%}
+.withRail main{width:100%;margin-block:0;min-width:0;padding-inline:3.2%}
 #workList{container-type:inline-size;min-width:0}
 #completedTasks{margin:12px 0 0;padding:0}
 #completedTasks summary{padding:12px 4px;margin:0;font-weight:600}
@@ -19,29 +19,42 @@
  #workTools #compact{grid-column:2}
  #workSearch{grid-column:1/-1}
 }
-#tasks .compactRow{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:42px;padding:7px 8px;position:relative;text-decoration:none;color:inherit;font-size:14px;border-radius:7px}
-.compactRow+.compactRow:before{content:"";position:absolute;left:16px;top:-12px;height:24px;border-left:1px solid var(--edge)}
-.compactMark{display:grid;place-items:center;width:18px;height:18px;border:1px solid var(--tone);border-radius:5px;color:var(--tone);font:bold 12px/1 "Segoe UI",sans-serif;background:color-mix(in srgb,var(--tone) 12%,transparent)}
-.compactRow[data-status=planned] .compactMark{border-style:dashed;background:none}
+#tasks .compactRow{
+ display:grid;grid-template-columns:18px minmax(0,1fr) 88px 84px;align-items:center;
+ gap:10px;min-height:44px;padding:7px 8px;position:relative;
+ text-decoration:none;color:inherit;font-size:var(--body);border-radius:7px
+}
+.compactRow svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.compactRow>svg{color:var(--dim)}
+.urgency,.compactStatus{font:600 var(--caption) "Segoe UI",sans-serif}
+.urgency{display:flex;align-items:center;justify-content:flex-end;gap:3px;text-transform:capitalize;color:var(--dim)}
+.compactRow:is([data-priority=critical],[data-priority=high]) .urgency{color:var(--urgent)}
+.urgency svg{stroke-width:3}
+.compactStatus{text-align:right;color:var(--tone)}
+@container (max-width:540px){
+ #tasks .compactRow{grid-template-columns:16px minmax(0,1fr) auto;gap:3px 9px;padding:7px 4px}
+ .compactRow>svg{grid-row:1/3;align-self:start;margin-top:2px}
+ .compactName{grid-column:2/4}
+ .urgency{grid-column:2;justify-content:start}
+}
 .compactRow[data-status=done] .compactName{color:var(--dim)}
 .compactRow[data-status=active] .compactName{font-weight:700}
 .compactName{overflow-wrap:anywhere}
-.compactStatus{font:600 12px "Segoe UI",sans-serif;color:var(--tone)}
 #tasks .compactRow:hover,#tasks .compactRow:focus-visible,#tasks .compactRow[data-change]{background:color-mix(in srgb,var(--signal,var(--key,#baa3ff)) 9%,transparent)}
 #rail{position:sticky;top:0;padding:20px 12px;align-self:start;height:100vh;overflow:auto;border-right:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 58%,transparent)}
-#rail small{display:block;font:700 11px "Segoe UI",sans-serif;letter-spacing:1.4px;color:var(--dim);text-transform:uppercase;margin:22px 10px 9px}
-#rail button{background:none;display:flex;width:100%;align-items:center;gap:10px;border:0;box-shadow:none;padding:11px 10px;font:500 14px "Segoe UI",sans-serif;color:var(--dim);text-align:left;white-space:nowrap}
+#rail small{display:block;font:700 var(--caption) "Segoe UI",sans-serif;letter-spacing:1.4px;color:var(--dim);text-transform:uppercase;margin:22px 10px 9px}
+#rail button{background:none;display:flex;width:100%;align-items:center;gap:10px;border:0;box-shadow:none;padding:11px 10px;font:500 var(--body) "Segoe UI",sans-serif;color:var(--dim);text-align:left;white-space:nowrap}
 #rail svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:none;flex:none}
 #rail button[aria-pressed=true],#rail button:hover{color:var(--key);background:color-mix(in srgb,var(--key) 12%,transparent)}
-#rail .railCount{margin-left:auto;font:12px Consolas,monospace}
+#rail .railCount{margin-left:auto;font:var(--caption) Consolas,monospace}
 #rail #playGame{margin:28px 0 0;justify-content:center;background:var(--key);color:#10101b;font-weight:700}
 #studio{padding:22px 0 35px;min-width:0}
-#studio h3,.devBox h2{margin:0;font-size:18px;letter-spacing:-.02em}
+#studio h3,.devBox h2{margin:0;font-size:var(--lead);letter-spacing:-.02em}
 .devLine,.compareTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .devLine h2,.devLine h3,.devLine a{margin-right:auto}
 .devHeader{margin:4px 0 20px}
 .devHeader input{max-width:290px}
-#studio button,#studio select,.devBox button{font-size:14px}
+#studio button,#studio select,.devBox button{font-size:var(--body)}
 .devHelp{margin:14px 0}
 .devCard,.assetBox,.devEmpty{border:1px solid var(--edge);background:var(--surface);border-radius:12px;padding:19px;margin-bottom:14px;min-width:0}
 .devCard p,.devEmpty p,.devBox p{margin:10px 0;line-height:1.65}
@@ -50,36 +63,36 @@
 .devCard a:hover{text-decoration:underline}
 .devCard progress{accent-color:var(--key);width:100%;height:10px;display:block;margin:9px 0}
 .devEmpty{border-style:dashed;padding:32px}
-.devCard code,.devEmpty code{display:block;font:13px/1.6 Consolas,monospace;color:var(--key)}
+.devCard code,.devEmpty code{display:block;font:var(--caption)/1.6 Consolas,monospace;color:var(--key)}
 .devBox{max-width:620px;padding:22px;max-height:90vh}
 .devBox:has(>img){max-width:1100px}
-.devBox form label{display:block;margin:12px 0;font-size:14px}
+.devBox form label{display:block;margin:12px 0;font-size:var(--body)}
 .devBox .devChecks{max-height:200px;overflow:auto;border:1px solid var(--edge);padding:0 12px}
 .devBox .devChecks label{display:flex;gap:10px;align-items:center}
 .devBox .devChecks input{flex:none;width:16px;min-width:0;margin:0}
 .devBox .devLine{margin-top:14px;justify-content:flex-end}
 .devError,.devBox .devError{color:#ff9f91}
 .pass,#studio .pass{color:#8ae6ca}
-.repro pre{max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#0003;padding:12px;font-size:13px}
+.repro pre{max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#0003;padding:12px;font-size:var(--caption)}
 .buildShots{display:flex;gap:7px;overflow:auto}
 .buildShots button{flex:none;width:130px;padding:0;overflow:hidden;margin:10px 0}
 .buildShots img{aspect-ratio:16/9;object-fit:contain}
 .metricGrid,.assetGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
 .metricGrid>div{border-left:2px solid var(--edge);padding-left:14px}
-.metricGrid strong{font-size:26px;letter-spacing:-1px}
-.metricGrid span{font-size:13px}
+.metricGrid strong{font-size:var(--heading);letter-spacing:-1px}
+.metricGrid span{font-size:var(--caption)}
 .assetGrid{grid-template-columns:repeat(auto-fill,minmax(min(235px,100%),1fr))}
 .assetBox{padding:13px;display:flex;flex-direction:column;margin-bottom:0}
-.assetBox p{margin-bottom:14px;font-size:13px}
+.assetBox p{margin-bottom:14px;font-size:var(--caption)}
 .assetBox>button{margin-top:auto}
-.assetThumb{display:grid;place-items:center;background:#090a14;aspect-ratio:16/9;margin-bottom:12px;border-radius:7px;overflow:hidden;color:var(--dim);font:18px Consolas,monospace}
+.assetThumb{display:grid;place-items:center;background:#090a14;aspect-ratio:16/9;margin-bottom:12px;border-radius:7px;overflow:hidden;color:var(--dim);font:var(--lead) Consolas,monospace}
 .assetThumb button,.assetThumb img,.assetThumb video,.assetThumb audio{width:100%;min-width:0;max-height:158px;object-fit:contain}
 .assetThumb button{border:0;padding:0;background:none;cursor:zoom-in}
 .assetGrid+button{margin-top:16px}
 .wikiGrid{display:grid;grid-template-columns:minmax(160px,24%) minmax(0,1fr);gap:18px}
 .pageList button{display:block;width:100%;text-align:left;margin-bottom:6px}
-.wikiGrid .wikiText{color:inherit;line-height:1.8;font-size:16px;max-width:72ch}
-.compareTools label{flex:1;min-width:160px;color:var(--dim);font-size:13px}
+.wikiGrid .wikiText{color:inherit;line-height:1.8;font-size:var(--lead);max-width:72ch}
+.compareTools label{flex:1;min-width:160px;color:var(--dim);font-size:var(--caption)}
 .compareTools select{display:block;width:100%;margin-top:6px}
 .compareTools button{align-self:end}
 .wipe{margin-top:16px;position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#080913}
@@ -88,8 +101,8 @@
 .wipe input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
 .wipe:focus-within{outline:2px solid var(--key)}
 .split{position:absolute;left:var(--split);top:0;bottom:0;width:2px;background:white;box-shadow:0 0 6px #0008}
-.split:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);background:white;color:#11142b;border-radius:50%;width:34px;text-align:center;font:bold 21px/34px sans-serif}
-.wipe span{position:absolute;top:12px;padding:5px 10px;background:#080815bd;border-radius:6px;font-size:13px}
+.split:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);background:white;color:#11142b;border-radius:50%;width:34px;text-align:center;font:bold var(--heading)/34px sans-serif}
+.wipe span{position:absolute;top:12px;padding:5px 10px;background:#080815bd;border-radius:6px;font-size:var(--caption)}
 .leftLabel{left:12px}.rightLabel{right:12px}
 @media(max-width:1140px){
 .withRail{display:block}
@@ -113,8 +126,8 @@
 .taskComparison h3{margin:0 auto 0 0}
 .taskComparison .compareTools{margin-top:12px}
 #reference button.compareTask{background:transparent;color:var(--mint);margin-left:auto;padding:4px 9px}
-.devCard .metricGrid span{font-size:12px}
-#studio .devCard h3{font-size:18px}
+.devCard .metricGrid span{font-size:var(--caption)}
+#studio .devCard h3{font-size:var(--lead)}
 #studio:has(.wipe) .compareTools{margin-top:12px}
 
 /* Task descriptions */
@@ -122,15 +135,15 @@
 #editor .noteGroup{margin:14px 0}
 .noteGroup label{margin:0 0 6px}
 .noteTools{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0 6px}
-.noteTools button{font:600 12px "Segoe UI",sans-serif;padding:6px 8px}
+.noteTools button{font:600 var(--caption) "Segoe UI",sans-serif;padding:6px 8px}
 .noteTools button:nth-child(3){font-style:italic}
 .noteTools button:nth-child(4){font-family:Consolas,monospace}
 .noteTools button:last-child{margin-left:auto;color:var(--accent,#bfaaff)}
 .noteTools button:disabled{opacity:.45}
 .noteTools+textarea[hidden]{display:none}
 .notePreview{max-height:42vh;overflow:auto;padding:12px;border:1px solid var(--edge);border-radius:8px;background:#0002}
-.taskNote{font:14px/1.55 "Segoe UI",sans-serif;overflow-wrap:anywhere;color:#d9ddf1;margin:8px 0 10px;min-width:0}
-.taskNote h4{color:var(--accent,#c6baff);font:650 14px/1.45 "Segoe UI",sans-serif;margin:16px 0 4px;letter-spacing:.1px}
+.taskNote{font:var(--body)/1.55 "Segoe UI",sans-serif;overflow-wrap:anywhere;color:#d9ddf1;margin:8px 0 10px;min-width:0}
+.taskNote h4{color:var(--accent,#c6baff);font:650 var(--body)/1.45 "Segoe UI",sans-serif;margin:16px 0 4px;letter-spacing:.1px}
 .taskNote h4:first-child{margin-top:0}
 .taskNote :is(ul,ol){margin:4px 0 9px;padding-left:1.55em}
 .taskNote li{margin:4px 0;padding-left:2px}
@@ -141,12 +154,12 @@
 .taskNote blockquote{padding:8px 14px;margin:10px 0;background:#0002;border-left:3px solid var(--accent,#bfaaff)}
 .taskNote pre{padding:10px 12px;white-space:pre-wrap;background:#090d1988;border-radius:6px}
 #discussion #refDetails .taskNote p,.taskNote p{margin:4px 0 8px;color:inherit;font:inherit;white-space:pre-wrap}
-#discussion #refDetails .taskNote{font-size:15px}
+#discussion #refDetails .taskNote{font-size:var(--body)}
 .taskNote strong,#tasks .taskNote strong{display:inline;margin:0;font-size:inherit;color:#fff}
 .taskNote em{color:inherit;text-transform:none;margin:0;letter-spacing:normal;font-size:inherit;font-family:inherit;font-weight:400;font-style:italic}
-#reference .taskNote code,.devCard .taskNote code,.taskNote code{display:inline;font:13px/1.5 Consolas,monospace;color:var(--mint);background:#0003;border:1px solid var(--edge);border-radius:4px;padding:1px 4px;margin:0;user-select:text}
+#reference .taskNote code,.devCard .taskNote code,.taskNote code{display:inline;font:var(--caption)/1.5 Consolas,monospace;color:var(--mint);background:#0003;border:1px solid var(--edge);border-radius:4px;padding:1px 4px;margin:0;user-select:text}
 .taskNote.shortNote{max-height:7.65em;overflow:hidden;mask-image:linear-gradient(black 80%,transparent);margin-bottom:0}
-button.expandNote,#reference button.noteAction{padding:3px 0;background:transparent;border:0;font-size:13px;font-weight:600;color:var(--accent,#c2b4ff);display:block;margin:3px 0 7px}
+button.expandNote,#reference button.noteAction{padding:3px 0;background:transparent;border:0;font-size:var(--caption);font-weight:600;color:var(--accent,#c2b4ff);display:block;margin:3px 0 7px}
 button.expandNote:hover,#reference button.noteAction:hover{text-decoration:underline}
 
 .pairPreview{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#080913;margin-top:10px;border-radius:8px}.pairPreview[hidden]{display:none}.devBox .compareTools label{min-width:0;max-width:100%}.devBox select{max-width:100%}
@@ -154,30 +167,44 @@ button.expandNote:hover,#reference button.noteAction:hover{text-decoration:under
 /* Work board */
 #queue{min-width:0;container-type:inline-size}
 #original section{gap:3.5%;grid-template-columns:minmax(0,2fr) minmax(266px,1fr)}
-#original aside .line,#mine .line{min-height:34px;margin-bottom:12px}
-#original aside .line span,#due{font-size:14px}
+#original aside .line{min-height:42px;margin-bottom:12px}
+#mine{margin:0 0 14px;padding:0;border:0}
+#mine>summary{
+ display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;
+ background:var(--panel,#19283b);border-left:4px solid var(--accent,#ffbe82);
+ border-radius:5px;margin:0;list-style:none
+}
+#mine>summary::-webkit-details-marker{display:none}
+#mine>summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 3px auto;flex:none}
+#mine[open]>summary:after{transform:rotate(225deg);margin-bottom:0}
+#mine>summary strong{margin:0;font-size:var(--body);white-space:nowrap}
+#due{color:var(--dim);white-space:nowrap}
+#nextAssignment{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--body)}
+#assignments{padding-top:8px}
+#rail #playGame.noBuild{background:transparent;color:var(--dim);border:1px solid var(--edge);box-shadow:none}
+#rail #playGame.noBuild:hover{border-color:var(--key);color:var(--key)}
+@container (max-width:420px){#nextAssignment{display:none}}
+#original aside .line span,#due{font-size:var(--body)}
 #gallery{padding:0 3px 0 0}
 #gallery button{margin-bottom:22px}
-#gallery figure{font-weight:600;font-size:15px}
+#gallery figure{font-weight:600;font-size:var(--body)}
 #gallery time{font-weight:400}
-#mine .assignment{align-items:end;padding:18px;gap:12px}
-#mine .assignment strong{font-size:18px;line-height:1.3;margin:6px 0}
+#mine .assignment{border-left:4px solid var(--accent,#ffbe82);align-items:end;padding:18px;gap:12px}
+#mine .assignment strong{font-size:var(--lead);line-height:1.3;margin:6px 0}
 #mine .assignment p{max-width:72ch;line-height:1.55}
 #mine .assignment .clipLinks{margin-top:12px}
-#mine .assignment>button{white-space:nowrap;font-size:14px}
+#mine .assignment>button{white-space:nowrap;font-size:var(--body)}
 @container (max-width:620px){
  #mine .assignment{display:block;padding:14px}
  #mine .assignment>button{margin-top:12px}
 }
-#tasks .compactRow{font-size:15px;min-height:46px}
-.compactStatus{font-size:13px}
 #workList>details{margin-top:0;padding:12px 4px;color:var(--dim)}
 #workList>details summary{margin:0}
 #completedTasks{margin-bottom:0}
-#completedTasks summary{font-size:14px}
+#completedTasks summary{font-size:var(--body)}
 #original nav button:focus-visible,#shell :focus-visible{outline:2px solid var(--key,var(--mint));outline-offset:2px}
-#rail small{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600}
-#rail .railCount{font:600 12px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#rail small{text-transform:none;letter-spacing:0;font-size:var(--caption);font-weight:600}
+#rail .railCount{font:600 var(--caption) "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 @media(min-width:1141px){
  #rail{padding:18px 14px}
  #rail button{min-height:43px}
@@ -194,45 +221,40 @@ body:not([data-style]){
  --accent:#ffbe82;--panel:#19283b;--edge:#2b3d52;--dim:#afc0d4;--mint:#91dded;
  background:#0f1928;color:#f1f6ff
 }
-body:not([data-style]) header{font:600 16px "Segoe UI",sans-serif;letter-spacing:-.02em;color:inherit}
+body:not([data-style]) header{font:600 var(--lead) "Segoe UI",sans-serif;letter-spacing:-.02em;color:inherit}
 body:not([data-style]) header svg{color:var(--accent)}
-body:not([data-style]) header #stamp{font-size:13px}
-body:not([data-style]) #ridge{background:#101b30;border-radius:12px;padding:32px 3%}
+body:not([data-style]) header #stamp{font-size:var(--caption)}
+body:not([data-style]) #ridge{background:#101b30;border-radius:12px}
 body:not([data-style]) #ridge:after{background:linear-gradient(90deg,#101b30 0%,#101b30d9 19%,transparent 56%)}
-body:not([data-style]) h1{font:700 clamp(38px,4.5vw,72px)/1.05 Bahnschrift,"Segoe UI",sans-serif;letter-spacing:-.045em;text-shadow:0 2px 6px #101b30}
+body:not([data-style]) h1{font:700 var(--display)/1.05 Bahnschrift,"Segoe UI",sans-serif;letter-spacing:-.045em;text-shadow:0 2px 6px #101b30}
 body:not([data-style]) #progress{color:#eff6ff;font-weight:600;text-shadow:0 1px 3px #101b30}
 body:not([data-style]) meter::-webkit-meter-bar{background:#45526b}
 body:not([data-style]) meter::-webkit-meter-optimum-value{background:var(--accent)}
-body:not([data-style]) #original nav{background:none;border-bottom:1px solid var(--edge);border-radius:0;padding:0;margin:4px 0 22px}
-body:not([data-style]) nav button{border-radius:0;padding:13px 0;color:var(--dim);font-weight:600;border-bottom:2px solid transparent}
+body:not([data-style]) #original nav{background:none;border-bottom:1px solid var(--edge);border-radius:0;padding:0;margin:2px 0 16px}
+body:not([data-style]) nav button{border-radius:0;padding:10px 0;color:var(--dim);font-weight:600;border-bottom:2px solid transparent}
 body:not([data-style]) nav button[aria-pressed=true]{background:none;color:var(--accent);border-color:currentColor}
 body:not([data-style]) nav button:hover{background:var(--panel)}
 body:not([data-style]) #rail{background:#132032}
 body:not([data-style]) #rail small{color:#91a6bf}
 body:not([data-style]) #rail button[aria-pressed=true]{background:#2a3441;color:var(--accent)}
-body:not([data-style]) #rail #playGame,body:not([data-style]) #new{background:var(--accent);color:#152032;box-shadow:none}
+body:not([data-style]) #rail #playGame:not(.noBuild),body:not([data-style]) #new{background:var(--accent);color:#152032;box-shadow:none}
 body:not([data-style]) :is(#new,#playGame):hover{filter:brightness(1.1)}
 body:not([data-style]) :is(#workTools input,#workTools select,#clear,#gallery button){background:var(--panel);border-color:var(--edge)}
-body:not([data-style]) #workSearch::placeholder{color:#a0b1c5}
-body:not([data-style]) #mine .assignment{background:var(--panel);border:1px solid var(--edge);border-radius:10px}
+body:not([data-style]) #mine .assignment{background:var(--panel);border-radius:6px}
 body:not([data-style]) #mine .assignment p{color:#c7d5e6}
 body:not([data-style]) #mine .assignment>button{color:var(--accent);background:#352f30;border-color:#836149}
 body:not([data-style]) #mine .assignment>button:hover{background:#493831}
-body:not([data-style]) #original h2{font:600 22px/1.2 "Segoe UI",sans-serif;letter-spacing:-.025em}
+body:not([data-style]) #original h2{font:600 var(--heading)/1.2 "Segoe UI",sans-serif;letter-spacing:-.025em}
 body:not([data-style]) #tasks .compactRow[data-status=active]:not([data-change]){background:#182d45}
 body:not([data-style]) #tasks .compactRow:hover{background:#24384e}
 @media(max-width:850px){
- body:not([data-style]) header{font-size:14px}
- body:not([data-style]) #ridge{padding:24px 16px}
- body:not([data-style]) #ridge canvas{width:900px;left:72%;transform:translateX(-72%)}
+ body:not([data-style]) header{font-size:var(--body)}
 }
 @media(max-width:540px){
- body:not([data-style]) #ridge{padding:70px 14px 14px}
- body:not([data-style]) #ridge canvas{width:760px;height:120px;left:auto;right:-28px;transform:none}
- body:not([data-style]) #ridge:after{background:linear-gradient(transparent 30%,#101b30 74%)}
- body:not([data-style]) h1{max-width:100%;margin-bottom:8px;font-size:35px}
+ body:not([data-style]) #ridge{padding:14px 12px}
+ body:not([data-style]) #ridge:after{background:linear-gradient(90deg,#101b30ed,transparent 94%)}
+ body:not([data-style]) h1{max-width:90%;margin-bottom:5px}
  body:not([data-style]) #original nav{gap:0;margin-bottom:14px}
- #mine{margin-bottom:18px}
  #mine .assignment:has(.clipLinks) .clipLinks{display:inline-flex}
  #mine .assignment:has(.clipLinks){display:flex;flex-wrap:wrap;gap:0}
  #mine .assignment:has(.clipLinks)>div{display:contents}
@@ -240,8 +262,6 @@ body:not([data-style]) #tasks .compactRow:hover{background:#24384e}
  #mine .assignment .clipLinks{margin-right:6px}
  #mine .assignment>button{margin-left:auto;padding:7px 10px}
  #mine .assignment .clipLinks button{margin-top:0}
- body:not([data-style]) nav button{font-size:13px;padding:10px 0}
- body:not([data-style]) nav b{padding-left:4px;font-size:13px}
- #tasks .compactRow{font-size:14px;gap:8px}
- .compactStatus{font-size:12px}
+ body:not([data-style]) nav button{font-size:var(--caption);padding:10px 0}
+ body:not([data-style]) nav b{padding-left:4px;font-size:var(--caption)}
 }

@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.10** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.11** · [MIT license](../../LICENSE)
 
 Game Dashboard keeps tasks and playtest feedback in your game folder. When your agent asks you to test a change, pause a clip and circle the problem. The next time your agent opens the board, it can see your reply and the frame you marked.
 
@@ -9,7 +9,7 @@ The board runs locally. You don't need a dashboard account.
 <!-- repository-tour -->
 [← No Half Measures Stack](../../README.md)
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.10/game-dashboard-0.1.0-beta.10.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.11/game-dashboard-0.1.0-beta.11.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -122,7 +122,7 @@ On Windows, reopen the board with `.game-dashboard/Open dashboard.cmd`. Elsewher
 
 ## Switch work list views
 
-The work list starts in **Compact** view. Select a row to open the full task. Use the list icon beside **Work list** to switch between compact rows and detailed cards.
+The work list starts in **Compact** view. Each row shows a type icon, title, priority and status. Red double and single chevrons mark critical and high priority. Expand **Your tasks** to see feedback requests and clips. Select a row to open the full task. Use the list icon beside **Work list** to switch between compact rows and detailed cards.
 
 Both views show **In progress** first, then **To verify**, **Blocked**, **Planned** and **Done**. Within each status, higher priorities come first, then the most recently updated tasks.
 

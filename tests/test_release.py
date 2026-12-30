@@ -16,9 +16,14 @@ class ReleaseTest(unittest.TestCase):
             folder = Path(tmp)
             with zipfile.ZipFile(build()) as archive:
                 self.assertIsNone(archive.testzip())
-                self.assertEqual(len(archive.namelist()), 13)
+                self.assertEqual(len(archive.namelist()), 16)
                 archive.extractall(folder)
             skill = folder / "game-dashboard"
+            instructions = (skill / "SKILL.md").read_text(encoding="utf8")
+            for guide in ("themes", "video", "agent-sessions"):
+                path = f"references/{guide}.md"
+                self.assertIn(f"({path})", instructions)
+                self.assertTrue((skill / path).read_text(encoding="utf8").strip())
             readme = (skill / "README.md").read_text(encoding="utf8")
             self.assertNotIn("docs/", readme)
             self.assertIn("(SKILL.md)", readme)

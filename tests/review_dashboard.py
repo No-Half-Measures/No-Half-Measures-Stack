@@ -12,16 +12,20 @@ DEMO = ROOT / "docs/game-dashboard/index.html"
 
 
 def review_work_list(page, project):
-    def task(key, kind, title):
+    def task(key, kind, title, priority):
         subprocess.run([sys.executable, "-B", BOARD, "--project", project, "--game",
-                        "set", key, "--kind", kind, "--title", title], check=True)
+                        "set", key, "--kind", kind, "--title", title, "--priority", priority], check=True)
 
-    task("jump", "bug", "Jump height")
-    task("camera", "feature", "Follow the player")
+    task("jump", "bug", "Jump height", "critical")
+    task("camera", "feature", "Follow the player", "low")
     page.goto((Path(project) / ".game-dashboard/index.html").as_uri())
     page.reload()
     assert page.locator(".compactRow").count() == 2
     assert not page.locator("#completedTasks").count()
+    assert page.locator(".urgency").all_text_contents() == ["critical", "low"]
+    assert page.locator(".urgency svg").count() == 1
+    assert page.locator(".compactRow > svg").first.get_attribute("aria-label") == "bug"
+    assert page.locator(".compactRow > svg").last.get_attribute("aria-label") == "feature"
     page.click("#compact")
     page.reload()
     assert page.locator("#tasks article").count() == 2
@@ -48,6 +52,14 @@ def review(page, source, width, empty):
     page.set_viewport_size({"width": width, "height": 860})
     page.goto(source.as_uri())
     page.wait_for_selector("#playGame")
+    assert page.is_visible("#playGame.noBuild") == empty
+    if empty:
+        page.click("#playGame")
+        assert page.locator('[data-page="Builds"]').get_attribute("aria-pressed") == "true"
+    else:
+        assert not page.is_visible("#assignments")
+        top = page.locator(".compactRow").first.bounding_box()["y"]
+        assert top < (530 if width <= 1140 else 410), (width, top)
     if width <= 1140:
         page.click("#sectionToggle")
         page.keyboard.press("Tab")
@@ -95,10 +107,43 @@ def review(page, source, width, empty):
                 assert page.locator("#completedTasks .compactRow:visible").count() == 1
                 page.click("#clear")
                 assert not page.is_visible("#completedTasks .compactRow")
+                page.click("#mine > summary")
                 page.get_by_text("Give feedback", exact=True).click()
                 assert page.is_visible("#feedbackForm")
                 page.click("#dismissThread")
     print(width, "empty" if empty else "demo", len(sections), "views checked")
+
+
+def review_themes(browser):
+    source = DEMO.read_text(encoding="utf8")
+    for style in ("default", "arcade", "cozy", "fantasy", "scifi", "summit1g", "xqc"):
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.set_content(source.replace("applyTheme(d.theme)", f"applyTheme({{style:'{style}'}})"))
+        page.click("#mine > summary")
+        ratio = page.evaluate("""() => {
+            const search = document.querySelector('#workSearch')
+            const css = getComputedStyle(search)
+            const hint = getComputedStyle(search, '::placeholder')
+            const ctx = document.createElement('canvas').getContext('2d')
+            function luminance(color) {
+                ctx.fillStyle = color
+                ctx.fillRect(0,0,1,1)
+                const [r,g,b] = Array.from(ctx.getImageData(0,0,1,1).data, n => n/255)
+                    .map(x => x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4)
+                return .2126*r + .7152*g + .0722*b
+            }
+            const stripe = getComputedStyle(document.querySelector('.assignment')).borderLeftColor
+            const accent = getComputedStyle(document.querySelector('#new')).backgroundColor
+            if (stripe !== accent) throw Error('Missing assignment accent')
+            if (getComputedStyle(document.querySelector('#ridge canvas')).objectFit !== 'cover')
+                throw Error('Banner is stretched')
+            if (getComputedStyle(document.querySelector('[data-status=review] .compactStatus')).color === accent)
+                throw Error('Verification color matches action accent')
+            return (luminance(hint.color)+.05)/(luminance(css.backgroundColor)+.05)
+        }""")
+        assert ratio >= 4.5, (style, ratio)
+        print(style, "search contrast", round(ratio, 2))
+        page.close()
 
 
 def main():
@@ -114,6 +159,7 @@ def main():
             review(page, DEMO, width, False)
             review(page, Path(project) / ".game-dashboard/index.html", width, True)
         review_work_list(page, project)
+        review_themes(browser)
         assert not errors, errors
         browser.close()
 

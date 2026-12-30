@@ -3,10 +3,10 @@
     "game-dashboard": {
       "title": "Game Dashboard",
       "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-      "version": "0.1.0-beta.10",
-      "notes": "In-progress work appears first, followed by tasks to verify, blocked and planned work. Hover over the list icon to see how to switch views.",
-      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.10/game-dashboard-0.1.0-beta.10.zip",
-      "sha256": "5410fe5809b58e447f5ab4fa2ab8349949791fb3be29b95e7f5e2a0e51249b4a"
+      "version": "0.1.0-beta.11",
+      "notes": "The redesigned board shows type and priority in compact rows, folds assignments into one strip and keeps game art proportional on phones.",
+      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.11/game-dashboard-0.1.0-beta.11.zip",
+      "sha256": "6f786b2bf3851dc0d4baaa30e26a1bd16fcb019025ac23ea1a3a3e6eab5056df"
     }
   }
 }

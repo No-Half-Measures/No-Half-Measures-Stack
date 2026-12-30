@@ -529,6 +529,7 @@ function refreshStudio(){
  const st=d.studio||{}
  const counts={Test:tests().length,Issues:knownIssues().length,Goals:st.milestone?.length,Assets:st.assets?.length}
  for(const [key,n] of Object.entries(counts))rail.querySelector('[data-page="'+key+'"] .railCount').textContent=n||''
+ $('#playGame').classList.toggle('noBuild',!st.builds?.length)
  $('#playGame').title=st.builds?.[0]?.name||'Set up a build'
  if(devPage==='Board'){devRoot.replaceChildren();return}
  const focus=devRoot.contains(document.activeElement)?document.activeElement:null

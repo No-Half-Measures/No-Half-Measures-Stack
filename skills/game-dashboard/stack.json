@@ -1,21 +1,30 @@
 {
   "name": "game-dashboard",
-  "version": "0.1.0-beta.10",
+  "version": "0.1.0-beta.11",
   "files": {
     "SKILL.md": [
-      "1ed8dfa58ccad9e108eeade69d8a292187ac8e384099179e2cee37c59c71002a"
+      "a0bad0205a5c15fb28fa2edaa8aed67bc85e5199906e3e0abb1af89024ec9f17"
     ],
     "agents/openai.yaml": [
       "f5a9ae5d6ed0a79d824280f32cbb56853c12e8cd74871766d07e93ad79ae0aab"
     ],
+    "references/themes.md": [
+      "35cfa8e8353d9cacab5f410c5ddf30cafa9620549b7efaf33eac3e06c685536a"
+    ],
+    "references/video.md": [
+      "536452635b2b386cae5ae18d5e2cc49c16074fb7965acd7299fde27799b5b7df"
+    ],
+    "references/agent-sessions.md": [
+      "f8233ddd9b0910837a6cbad91b731e5a80949e802ac0037e6194c8fd6f68aefa"
+    ],
     "assets/board.html": [
-      "9a1c4e19d5706bd4c90e5880ad32c2f5565283dfcbc8ce004a7ca855c392c40e"
+      "5f700c36ddc7cadb589bbbedccb16cddce788198fd53d695ae522453416c58e1"
     ],
     "assets/studio.css": [
-      "2d70230380ecf11c7ae443fefe51ba188297915ca23e57ee01dd39a4a01837f4"
+      "d31c0050ee78a5c1891e103b176d8a0fe0ecb04445bf98bbd76a4cecb5bbec16"
     ],
     "assets/studio.js": [
-      "c66a5a4d3830e1cee4e5c2ab60a921ceb032a2fcbe71dfb0351a52609f5cf252"
+      "424837b256ad82ce81f75b9faec2fef5ddeda36cd2b5f5ba8e2fd5240c46c743"
     ],
     "scripts/board.py": [
       "1061eab7966b60cdd2183028e896e54a26d33362988a72c371ac0694427c2770"
@@ -33,8 +42,8 @@
       "1a803736d60e16f4dea5e0cbe95175b8d0638cf6082117ad820fa627c541ab17"
     ],
     "README.md": [
-      "d3b663712cb4ec41f226af87cb32206ea1884d23bfbb6c00db52b13e87c0eacd",
-      "ec24b97f777f2cd0a81f142932a292a2bafe09c5a0324ad625ce5dfef359cd32"
+      "171f330eab2fbf5c07aa3f0387e0d784b4065256cb9167aaacb5d148d7e64882",
+      "e0c0d50dedae33f6f41d2c1e0de044c5a84028c58152b28a4f23c641c9ce25cc"
     ],
     "LICENSE": [
       "0ac5c762d977f2e3d0c012533e21a8a2a4e5e3b24c6dce50bc3b0f37b9d0647f"

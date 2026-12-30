@@ -1,0 +1,11 @@
+## Project theme
+
+- During writable game work, automatically theme each game's board using its title, menu, HUD, art direction and available imagery. Prefer a landscape or wide crop with a focal point on the right. Use project-approved local art or reviewed captures. Avoid spoilers, private data and debug overlays. If there is little visual evidence yet, defer styling until there is. Avoid changing the theme every session.
+- Select the closest typography and layout profile (arcade, fantasy, scifi, cozy) and sample a dark base and bright accent from the game. Reserve accents for actions and navigation. Avoid colors close to the status palette (blue for in progress, lilac for verification, coral for blocked, mint for done, gray for planned). Prefer another highlight from the game when a color overlaps. The board adjusts contrast and retains recognizable status indicators. The profile supplies a fallback illustration. Prefer a representative image when available. Example for a space game, substituting project-specific colors and files:
+
+  python $board theme --agent --style scifi --base "#061924" --accent "#50e3ef" --banner "captures/orbit.png" --focus 45
+
+- Always pass --agent for automatic choices. If owner is user, preserve the theme. Only for a user-directed theme choice, omit --agent to lock that choice. Use --reset to restore the original default, --unlock to return control to agents, --no-banner to remove a custom header, and --focus 0..100 to set its vertical crop percentage. Existing values persist unless reset. Omit --banner if no suitable image exists. Banners are copied locally, up to 20 MiB and 36 MP, using Pillow.
+- Preview the game board when possible. Check readability, title, crop, task details and narrow layouts. Keep theme changes inside the selected game. Never change the shared template or game assets to customize an individual board.
+
+- Two optional fan themes are available on request. For Summit1g use `python $board theme --reset --style summit1g`. For xQc use `python $board theme --reset --style xqc`. Both keep the game title, use original illustrated headers and lock the requested look. Use --reset only when replacing the previous style and banner is intended. If the user wants to keep existing custom colors or artwork, omit --reset.
