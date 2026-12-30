@@ -199,7 +199,7 @@ body:is([data-style=summit1g],[data-style=xqc]) #ridge h1{max-width:60%;font-siz
 <div id="ridge"><canvas width="600" height="90" aria-hidden="true"></canvas><h1></h1><div id="progress"><meter min="0" max="1" aria-label="Completion"></meter><span id="summary"></span></div></div><div id="original"><nav aria-label="Filter by status"></nav><div id="notice" role="status"></div>
 <div id="mine" hidden><div class="line"><h2>Your tasks</h2><span id="due"></span></div><div id="assignments"></div></div>
 <section><div id="workList"><div class="line" id="workTools"><h2>Work list</h2>
-<button id="compact" type="button" aria-pressed="true" aria-controls="tasks"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg>Compact</button>
+<button id="compact" type="button" aria-label="Compact view" aria-pressed="true" aria-controls="tasks"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg></button>
 <input id="workSearch" type="search" autocomplete="off" aria-label="Search work" placeholder="Search work or GUID"><select id="workType" autocomplete="off" aria-label="Type"><option value="">All types</option><option>Feature</option><option>Task</option><option>Bug</option><option>Issue</option></select><button id="clear">Reset</button></div>
 <div id="changes" hidden><button id="onlyChanged" aria-pressed="false"></button><button id="markSeen">Mark all as seen</button></div>
 <div id="readError" role="status"></div><div id="tasks"></div><details><summary>Recent changes</summary><div id="log"></div></details></div>
@@ -282,8 +282,9 @@ for(const [key,label] of Object.entries(labels)){
  btn.onclick=()=>{status=status===key?'all':key;draw()}
 }
 const priority=['critical','high','normal','low']
+const workOrder=['active','review','blocked','planned','done']
 function sortRows(){
-rows.sort(([,a],[,b])=>(a.status==='done')-(b.status==='done')||priority.indexOf(a.priority)-priority.indexOf(b.priority)||b.updated.localeCompare(a.updated))
+rows.sort(([,a],[,b])=>workOrder.indexOf(a.status)-workOrder.indexOf(b.status)||priority.indexOf(a.priority)-priority.indexOf(b.priority)||b.updated.localeCompare(a.updated))
 }
 sortRows()
 const t3Labels={working:'Working',input:'Waiting for you',starting:'Starting',queued:'Queued',waiting:'Waiting',background:'Background work',finished:'Finished',failed:'Failed',cancelled:'Cancelled',interrupted:'Interrupted',rolled_back:'Rolled back',idle:'Idle',unknown:'Unknown',missing:'Not listed',offline:'Offline',unavailable:'Unavailable',checking:'Checking…',static:'Open dashboard.cmd for status'}
@@ -516,6 +517,7 @@ function compactRow(area,id,t){
 function draw(){
  updateCounts()
  compactButton.setAttribute('aria-pressed',String(compact))
+ compactButton.title=compact?'Turn off compact view to show detailed cards':'Turn on compact view to show one row per task'
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',status===b.dataset.key))
  const area=$('#tasks'), q=workSearch.value.trim().toLowerCase().split('#task=').pop(), type=workType.value.toLowerCase()
  const filter=status==='done'||q||onlyChanged||type?JSON.stringify([status,q,type,onlyChanged]):''
@@ -808,7 +810,8 @@ form.onsubmit=async e=>{
  const item={...entry,guid,status:'planned',updated:new Date().toISOString(),source:'dashboard'}
  await keepMedia(item,key)
  try{remember(key,light(item))}catch(err){if(d.demo)throw err}
- rows.unshift([key,item]);d.items[key]=item
+ rows.push([key,item]);d.items[key]=item
+ sortRows()
  form.reset();editor.close();$('#clear').click();refresh()
  $('#notice').textContent=d.demo?'Added to this browser’s demo.':'Saved to the project inbox.'
  }catch(err){

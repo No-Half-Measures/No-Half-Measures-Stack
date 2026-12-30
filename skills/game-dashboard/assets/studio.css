@@ -7,7 +7,7 @@
 #workTools{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:8px}
 #workTools h2{margin:0 4px 0 0}
 #workSearch{min-width:0;width:100%}
-#workTools #compact{display:inline-flex;gap:7px;align-items:center;justify-content:center}
+#workTools #compact{display:grid;place-items:center;width:42px;height:42px;padding:0}
 #workTools #compact[aria-pressed=true]{color:var(--key,#baa3ff);border-color:currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
 @container (max-width:590px){
  #workTools{grid-template-columns:minmax(0,1fr) auto auto;row-gap:12px}

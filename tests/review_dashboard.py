@@ -71,12 +71,19 @@ def review(page, source, width, empty):
             assert page.inner_text("#hint") and not page.inner_text("#hint").startswith("Saved")
             page.click("#cancel")
             if not empty:
-                assert page.locator("#tasks > .compactRow").count() == 4
+                toggle = page.get_by_role("button", name="Compact view", exact=True)
+                assert not toggle.inner_text().strip()
+                toggle.hover()
+                assert "detailed cards" in toggle.get_attribute("title")
+                order = ["In progress", "To verify", "Blocked", "Planned"]
+                assert page.locator("#tasks > .compactRow .compactStatus").all_text_contents() == order
                 assert page.inner_text("#completedTasks summary span") == "2"
                 assert not page.is_visible("#completedTasks .compactRow")
                 page.click("#completedTasks summary")
                 assert page.locator("#completedTasks .compactRow:visible").count() == 2
                 page.click("#compact")
+                assert "one row" in toggle.get_attribute("title")
+                assert page.locator("#tasks > article .workStates i").all_text_contents() == order
                 assert page.locator("#completedTasks article:visible").count() == 2
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 page.click("#compact")
