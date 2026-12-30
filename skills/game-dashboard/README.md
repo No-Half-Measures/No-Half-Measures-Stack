@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.8** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.9** · [MIT license](../../LICENSE)
 
 Game Dashboard keeps tasks and playtest feedback in your game folder. When your agent asks you to test a change, pause a clip and circle the problem. The next time your agent opens the board, it can see your reply and the frame you marked.
 
@@ -9,7 +9,7 @@ The board runs locally. You don't need a dashboard account.
 <!-- repository-tour -->
 [← No Half Measures Stack](../../README.md)
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.8/game-dashboard-0.1.0-beta.8.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.9/game-dashboard-0.1.0-beta.9.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -122,7 +122,9 @@ On Windows, reopen the board with `.game-dashboard/Open dashboard.cmd`. Elsewher
 
 ## Switch work list views
 
-Select **Compact** beside **Work list** to show one row per task. Each row shows the title and status. Select a row to open the full task, including screenshots and agent sessions. Select **Compact** again to bring back the detailed cards.
+The work list starts in **Compact** view. Select a row to open the full task or turn off **Compact** to see detailed cards.
+
+In both views, expand **Completed tasks** at the bottom to see finished work. Searching or filtering for matching tasks opens that section automatically.
 
 Your browser remembers the view for each project when local storage is available. **Reset** clears the work list filters and keeps your view. The public demo resets on reload.
 

@@ -1,6 +1,9 @@
 .withRail{max-width:1590px;margin:auto;display:grid;grid-template-columns:212px minmax(0,1fr);--key:var(--accent,#baa3ff);--surface:var(--panel,#1a1c36)}
 .withRail main{width:100%;min-width:0;padding-inline:3.2%}
 #workList{container-type:inline-size;min-width:0}
+#completedTasks{margin:12px 0 0;padding:0}
+#completedTasks summary{padding:12px 4px;margin:0;font-weight:600}
+#completedTasks summary span{margin-left:8px;color:var(--mint);font-variant-numeric:tabular-nums}
 #workTools{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:8px}
 #workTools h2{margin:0 4px 0 0}
 #workSearch{min-width:0;width:100%}

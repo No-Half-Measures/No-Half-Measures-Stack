@@ -20,6 +20,10 @@ def review_work_list(page, project):
     task("camera", "feature", "Follow the player")
     page.goto((Path(project) / ".game-dashboard/index.html").as_uri())
     page.reload()
+    assert page.locator(".compactRow").count() == 2
+    assert not page.locator("#completedTasks").count()
+    page.click("#compact")
+    page.reload()
     assert page.locator("#tasks article").count() == 2
     page.click("#compact")
     page.reload()
@@ -67,11 +71,23 @@ def review(page, source, width, empty):
             assert page.inner_text("#hint") and not page.inner_text("#hint").startswith("Saved")
             page.click("#cancel")
             if not empty:
-                assert page.locator("#tasks article").count() > 0
+                assert page.locator("#tasks > .compactRow").count() == 4
+                assert page.inner_text("#completedTasks summary span") == "2"
+                assert not page.is_visible("#completedTasks .compactRow")
+                page.click("#completedTasks summary")
+                assert page.locator("#completedTasks .compactRow:visible").count() == 2
                 page.click("#compact")
-                assert page.locator(".compactRow").count() > 0
+                assert page.locator("#completedTasks article:visible").count() == 2
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 page.click("#compact")
+                page.click("#completedTasks summary")
+                page.click('nav [data-key="done"]')
+                assert page.locator("#tasks .compactRow:visible").count() == 2
+                page.click("#clear")
+                page.fill("#workSearch", "DR-06")
+                assert page.locator("#completedTasks .compactRow:visible").count() == 1
+                page.click("#clear")
+                assert not page.is_visible("#completedTasks .compactRow")
                 page.get_by_text("Give feedback", exact=True).click()
                 assert page.is_visible("#feedbackForm")
                 page.click("#dismissThread")

@@ -10,8 +10,8 @@ SKILLS = {
     "game-dashboard": {
         "title": "Game Dashboard",
         "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-        "version": "0.1.0-beta.8",
-        "notes": "The work list loads on refresh without a reset. Switch to Compact for one clickable row per task.",
+        "version": "0.1.0-beta.9",
+        "notes": "Compact is the default. Completed tasks fold into a section at the bottom of the work list.",
         "files": ("SKILL.md", "agents/openai.yaml", "assets/board.html", "assets/studio.css",
                   "assets/studio.js", "scripts/board.py", "scripts/studio.py",
                   "scripts/agents.py", "scripts/t3bridge.py"),
