@@ -147,6 +147,75 @@ def review_assignment_counts(page):
     print("Assignment archive, open work, playtests, issues, progress and reopening checked")
 
 
+def review_agent_badges(page, project):
+    source = (Path(project) / ".game-dashboard/index.html").read_text(encoding="utf8")
+    before, data = source.split('<script type="application/json" id="data">', 1)
+    raw, after = data.split("</script>", 1)
+    board = json.loads(raw)
+    item = board["items"]["jump"]
+    item["t3Threads"] = [{"id": key, "started": item["updated"]} for key in ("first", "latest")]
+    html = before + '<script type="application/json" id="data">' + json.dumps(board) + "</script>" + after
+    html = html.replace('data-token=""', 'data-token="sample"').replace(
+        'id="readState"></script>', 'id="readState">{"seen":{}}</script>')
+    runs = [dict(id=str(i), provider=provider, phase=phase, guid=item["guid"], updated=1000-i)
+            for i, (provider, phase) in enumerate([("codex", "finished"), ("claude", "working"),
+                                                   ("antigravity", "linked"), ("codex", "input")])]
+    threads = {"first": {"phase": "input", "url": "t3code://threads/demo/first"},
+               "latest": {"phase": "working", "url": "t3code://threads/demo/latest"}}
+
+    def respond(route):
+        path = route.request.url.removeprefix("http://board.invalid/")
+        if not path:
+            return route.fulfill(content_type="text/html", body=html)
+        if path == "board":
+            return route.fulfill(status=204)
+        if path == "agents":
+            body = route.request.post_data_json
+            if body["action"] == "read":
+                assert body["run"] == "3"
+                return route.fulfill(json=dict(phase="input", messages=[], session="sample"))
+            assert body["action"] == "status"
+            return route.fulfill(json=dict(runs=runs, available={}))
+        if path == "t3/threads":
+            return route.fulfill(json=threads)
+        return route.fulfill(json={})
+
+    page.route("**/*", respond)
+    try:
+        page.goto("http://board.invalid/")
+        row = page.locator(".compactRow").filter(has_text="Jump height")
+        page.wait_for_selector(".compactAgents button[data-phase=input]")
+        page.evaluate("refreshThreads()")
+        assert row.locator(".threadBadge").count() == 4
+        assert "T3 · Waiting for you" in row.inner_text()
+        assert "Codex · Waiting for you" in row.inner_text()
+        assert "Claude Code · Working" in row.inner_text()
+        assert "Antigravity · Linked" in row.inner_text()
+        assert not page.locator(".compactRow").filter(has_text="Follow the player").locator(".threadBadge").count()
+        for width in (1280, 390, 320):
+            page.set_viewport_size({"width": width, "height": 844})
+            assert row.evaluate("el => el.scrollWidth <= el.clientWidth")
+        row.locator("button[data-phase=input]").click()
+        page.wait_for_selector("#agentView[open]")
+        assert not page.is_visible("#discussion")
+        page.click("#closeAgent")
+        threads["first"]["phase"] = "finished"
+        runs[3]["phase"] = "finished"
+        page.evaluate("pollAgents(true)")
+        page.evaluate("refreshThreads()")
+        assert row.locator("a.threadBadge").get_attribute("href") == threads["latest"]["url"]
+        assert "Codex · Finished" in row.inner_text()
+        page.click("#compact")
+        assert page.locator("#tasks article .threadBadge").count() == 4
+        page.click("#compact")
+        row.locator(".compactName").click()
+        assert page.inner_text("#taskTitle") == "Jump height"
+        page.click("#dismissThread")
+        print("Mixed CLI and T3 badges, live transitions, responsive widths and session links checked")
+    finally:
+        page.unroute("**/*", respond)
+
+
 def review_themes(browser):
     source = DEMO.read_text(encoding="utf8")
     for style in ("default", "arcade", "cozy", "fantasy", "scifi", "summit1g", "xqc"):
@@ -193,6 +262,7 @@ def main():
             review(page, Path(project) / ".game-dashboard/index.html", width, True)
         review_work_list(page, project)
         review_assignment_counts(page)
+        review_agent_badges(page, project)
         review_themes(browser)
         assert not errors, errors
         browser.close()

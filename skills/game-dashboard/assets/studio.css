@@ -39,8 +39,21 @@
 }
 .compactRow[data-status=done] .compactName{color:var(--dim)}
 .compactRow[data-status=active] .compactName{font-weight:700}
-.compactName{overflow-wrap:anywhere}
-#tasks .compactRow:hover,#tasks .compactRow:focus-visible,#tasks .compactRow[data-change]{background:color-mix(in srgb,var(--signal,var(--key,#baa3ff)) 9%,transparent)}
+.compactName{overflow-wrap:anywhere;color:inherit;text-decoration:none}
+.compactName::after{content:"";position:absolute;inset:0;border-radius:7px}
+.compactAgents{display:none}
+.compactAgents:has(.threadBadge){
+ display:flex;grid-column:2/-1;gap:5px;flex-wrap:wrap;min-width:0
+}
+.compactAgents .providerBadges{display:contents}
+.compactAgents .threadBadge{
+ position:relative;max-width:100%;border:0;padding:4px 8px;
+ font:600 var(--caption)/1.4 "Segoe UI",sans-serif
+}
+.compactAgents .threadBadge[data-phase=input]{order:-2}
+.compactAgents .threadBadge[data-phase=blocked]{order:-1}
+.compactAgents .threadBadge:is([href],button):hover{outline:1px solid currentColor}
+#tasks .compactRow:hover,#tasks .compactRow:focus-within,#tasks .compactRow[data-change]{background:color-mix(in srgb,var(--signal,var(--key,#baa3ff)) 9%,transparent)}
 #rail{position:sticky;top:0;padding:20px 12px;align-self:start;height:100vh;overflow:auto;border-right:1px solid var(--edge);background:color-mix(in srgb,var(--surface) 58%,transparent)}
 #rail small{display:block;font:700 var(--caption) "Segoe UI",sans-serif;letter-spacing:1.4px;color:var(--dim);text-transform:uppercase;margin:22px 10px 9px}
 #rail button{background:none;display:flex;width:100%;align-items:center;gap:10px;border:0;box-shadow:none;padding:11px 10px;font:500 var(--body) "Segoe UI",sans-serif;color:var(--dim);text-align:left;white-space:nowrap}

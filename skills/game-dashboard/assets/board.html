@@ -359,7 +359,20 @@ function renderQuestion(box){
 
 const t3Live=new Map()
 let liveRequest=null,lastChecked=0
+// Prefer a pending decision or active run over a more recent idle session.
+function sessionRank(phase){
+ if(phase==='input')return 0
+ if(phase==='blocked')return 1
+ if(['working','starting','queued','background'].includes(phase))return 2
+ return 3
+}
 function paintThread(node){
+ if(node.dataset.item){
+  const runs=d.items[node.dataset.item]?.t3Threads
+  if(!runs?.length)return
+  const rank=r=>sessionRank(t3Live.get(r.id)?.phase)
+  node.dataset.thread=runs.reduce((best,r)=>rank(r)<=rank(best)?r:best).id
+ }
  const id=node.dataset.thread
  const v=t3Live.get(id)||{phase:document.body.dataset.token?'checking':'static'}
  const state=v.phase
@@ -369,8 +382,9 @@ function paintThread(node){
  if(v.url)node.href=v.url
  else node.removeAttribute('href')
 }
-function threadBadge(parent,run){
+function threadBadge(parent,run,itemId){
  const a=add(parent,'a')
+ if(itemId)a.dataset.item=itemId
  a.className='threadBadge';a.dataset.thread=run.id
  paintThread(a)
 }
@@ -404,9 +418,9 @@ async function refreshThreads(){
  lastChecked=Date.now()
  for(const [,t] of rows)for(const run of t.t3Threads||[]){
  const v=result[run.id]
- t3Live.set(run.id,{prompt:v?.prompt,phase:v?.phase||'unavailable',url:v?.url||t3Live.get(run.id)?.url})
+ t3Live.set(run.id,{prompt:v?.prompt,phase:v?.prompt?'input':v?.phase||'unavailable',url:v?.url||t3Live.get(run.id)?.url})
  }
- document.querySelectorAll('.threadBadge').forEach(paintThread)
+ document.querySelectorAll('.threadBadge[data-thread]').forEach(paintThread)
  document.querySelectorAll('.t3Question').forEach(renderQuestion)
  updateAgentSummary()
  document.querySelectorAll('.checkTime').forEach(n=>n.textContent='Checked '+new Date(lastChecked).toLocaleTimeString())
@@ -526,16 +540,25 @@ function workIcon(parent,path,label){
  icon.append(shape)
  parent.append(icon)
 }
+function workAgentBadges(states,id,t){
+ if(t.t3Threads?.length)threadBadge(states,t.t3Threads.at(-1),id)
+ if(!d.demo&&document.body.dataset.token){
+  const local=add(states,'span')
+  local.className='providerBadges'
+  local.dataset.guid=t.guid
+ }
+}
 function compactRow(area,id,t){
- const row=taskAnchor(area,id,null)
+ const row=add(area,'div')
  row.className='compactRow'
  row.dataset.status=t.status
  row.style.setProperty('--tone',tones[t.status])
  row.title=id+' · '+t.kind+' · '+t.priority+' · '+t.title
  row.dataset.priority=t.priority
  workIcon(row,kindPaths[t.kind]||kindPaths.task,t.kind)
- const name=add(row,'span')
+ const name=taskAnchor(row,id,null)
  name.className='compactName'
+ name.title=row.title
  flagChange(row,name,t)
  add(name,'span',t.title)
  const urgency=add(row,'span')
@@ -545,6 +568,9 @@ function compactRow(area,id,t){
  }
  add(urgency,'span',t.priority)
  add(row,'span',labels[t.status]).className='compactStatus'
+ const agents=add(row,'span')
+ agents.className='compactAgents'
+ workAgentBadges(agents,id,t)
 }
 function draw(){
  updateCounts()
@@ -576,10 +602,7 @@ function draw(){
  attach.className='attach';attach.onclick=()=>openThread(id)
  const states=add(row,'span');states.className='workStates'
  add(states,'i',labels[t.status],t.status)
- if(t.t3Threads?.length)threadBadge(states,t.t3Threads.at(-1))
- if(!d.demo&&document.body.dataset.token){
- const local=add(states,'span');local.className='providerBadges';local.dataset.guid=t.guid
- }
+ workAgentBadges(states,id,t)
  }
  if(completedRows.childElementCount){
  completedCount.textContent=completedRows.childElementCount
@@ -1740,13 +1763,19 @@ function runBadge(parent,r){
 }
 function showLocalBadges(){
  updateAgentSummary()
- for(const holder of document.querySelectorAll('.providerBadges')){
- holder.replaceChildren()
- const used=new Set()
- for(const r of localState.runs){
- if(r.guid!==holder.dataset.guid||used.has(r.provider))continue
- used.add(r.provider);runBadge(holder,r)
+ const byTask=new Map()
+ for(const run of localState.runs){
+  if(!byTask.has(run.guid))byTask.set(run.guid,new Map())
+  const providers=byTask.get(run.guid),previous=providers.get(run.provider)
+  if(!previous||sessionRank(run.phase)<sessionRank(previous.phase))providers.set(run.provider,run)
  }
+ for(const holder of document.querySelectorAll('.providerBadges')){
+  const runs=Array.from(byTask.get(holder.dataset.guid)?.values()||[])
+  const signature=JSON.stringify(runs.map(r=>[r.id,r.phase]))
+  if(signature===holder.signature)continue
+  holder.signature=signature
+  holder.replaceChildren()
+  for(const run of runs)runBadge(holder,run)
  }
 }
 function agentControls(parent,item){
