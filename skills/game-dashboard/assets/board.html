@@ -197,13 +197,13 @@ body:is([data-style=summit1g],[data-style=xqc]) #ridge h1{max-width:60%;font-siz
 <button id="updateRollback" hidden>Restore previous version</button>
 </details>
 <div id="ridge"><canvas width="600" height="90" aria-hidden="true"></canvas><h1></h1><div id="progress"><meter min="0" max="1" aria-label="Completion"></meter><span id="summary"></span></div></div><div id="original"><nav aria-label="Filter by status"></nav><div id="notice" role="status"></div>
-<div id="mine" hidden><div class="line"><h2>Your tasks</h2><span id="due"></span></div><div id="assignments"></div></div>
-<section><div id="workList"><div class="line" id="workTools"><h2>Work list</h2>
+<section><div id="queue"><div id="mine" hidden><div class="line"><h2>Your tasks</h2><span id="due"></span></div><div id="assignments"></div></div>
+<div id="workList"><div class="line" id="workTools"><h2>Work list</h2>
 <button id="compact" type="button" aria-label="Compact view" aria-pressed="true" aria-controls="tasks"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3h2m2 0h10M1 8h2m2 0h10M1 13h2m2 0h10"/></svg></button>
 <input id="workSearch" type="search" autocomplete="off" aria-label="Search work" placeholder="Search work or GUID"><select id="workType" autocomplete="off" aria-label="Type"><option value="">All types</option><option>Feature</option><option>Task</option><option>Bug</option><option>Issue</option></select><button id="clear">Reset</button></div>
 <div id="changes" hidden><button id="onlyChanged" aria-pressed="false"></button><button id="markSeen">Mark all as seen</button></div>
 <div id="readError" role="status"></div><div id="tasks"></div><details><summary>Recent changes</summary><div id="log"></div></details></div>
-<aside><div class="line"><h2>Screenshots</h2><span id="count"></span></div><div id="gallery"></div></aside></section>
+</div><aside><div class="line"><h2>Screenshots</h2><span id="count"></span></div><div id="gallery"></div></aside></section>
 </div><div id="studio" hidden></div><details id="tracking" hidden>
 <summary>Project tracking · <span id="trackingLabel">Settings</span></summary>
 <div class="line"><label for="trackingMode">Automatic task and screenshot tracking</label>
@@ -275,14 +275,14 @@ function add(parent,tag,value,tone){
 document.title=$('h1').textContent=d.name
 $('#stamp').textContent='Updated '+date(d.updated)
 let status='all', index=0
-for(const [key,label] of Object.entries(labels)){
- const btn=add($('nav'),'button',label,key)
+const workOrder=['active','review','blocked','planned','done']
+for(const key of ['all',...workOrder]){
+ const btn=add($('nav'),'button',labels[key],key)
  add(btn,'b',rows.filter(([,t])=>key==='all'||key===t.status).length)
  btn.dataset.key=key
  btn.onclick=()=>{status=status===key?'all':key;draw()}
 }
 const priority=['critical','high','normal','low']
-const workOrder=['active','review','blocked','planned','done']
 function sortRows(){
 rows.sort(([,a],[,b])=>workOrder.indexOf(a.status)-workOrder.indexOf(b.status)||priority.indexOf(a.priority)-priority.indexOf(b.priority)||b.updated.localeCompare(a.updated))
 }
@@ -615,20 +615,63 @@ $('#close').onclick=()=>viewer.close()
 viewer.onkeydown=e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)}
 const canvas=$('canvas'),ctx=canvas.getContext('2d')
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
-const sky=ctx.createLinearGradient(0,0,0,70)
-for(const [v,c] of [[0,'#3e317e'],[.38,'#ab65bc'],[.75,'#ff917a'],[1,'#ffca83']])sky.addColorStop(v,c)
-rect(0,0,600,90,sky)
-for(let k=0;k<95;k++)rect(k*73%600,k*k*17%39,1,1,'#ffdeed')
-for(let i=-17;i<=17;i++){const r=Math.round(Math.sqrt(290-i*i));if(i<3||i%4)rect(415-r,33+i,2*r,1,'#fff3bb')}
-for(let j=0;j<3;j++)for(let x=0;x<600;x++){
- const h=Math.floor(23+j*19+Math.abs((x+32+j*69)%136-68)*.49+3*Math.sin(x*.16)+Math.sin(x*.66))
- rect(x,h,1,90,['#8055ac','#483782','#29265b'][j])
- if(j===0&&h<37+3*Math.sin(x*.48))rect(x,h,1,Math.round((40-h)*.48),'#ffc2bd')
+// A low-resolution sunset for projects without a custom banner.
+function drawPass(){
+ const sky=ctx.createLinearGradient(0,0,0,71)
+ for(const [stop,color] of [[0,'#344673'],[.32,'#996a91'],[.65,'#ff946d'],[1,'#ffd78a']])sky.addColorStop(stop,color)
+ rect(0,0,600,90,sky)
+ for(let i=1;i<68;i++)rect(i*113%600,i*i*7%24,1,1,'#ffe5cfac')
+ const light=ctx.createRadialGradient(399,42,15,399,42,93)
+ light.addColorStop(0,'#ffce74bf');light.addColorStop(1,'#ff967000')
+ rect(300,0,200,90,light)
+ for(let i=-19;i<=19;i++){
+  const r=Math.round(Math.sqrt(380-i*i))
+  rect(399-r,42+i,2*r,1,'#fff6cf')
+ }
+ for(const [x,y,w] of [[231,25,50],[347,37,42],[407,32,31],[459,18,44],[302,13,23],[390,47,64]]){
+  rect(x,y,w,1,'#ffcd97');rect(x+6,y-2,Math.floor(w*.57),2,'#ffb08e')
+ }
+ // Layered snow lines and forest silhouettes.
+ for(let x=0;x<600;x++){
+  const noise=Math.sin(x*.33)*1.5+Math.sin(x*.91)
+  for(const [peak,y,slope,shade,snow] of [[438,34,.54,'#a05e7e','#ffbf95'],[351,39,.44,'#815879','#ffcaa0'],[306,19,.62,'#525178','#ffe0bc'],[470,25,.65,'#5e5075','#ffbc91']]){
+   const dx=x-peak,h=Math.floor(y+Math.abs(dx)*slope+noise+3*Math.sin(dx*.15))
+   if(h>80)continue
+   rect(x,h,1,90,shade)
+   const cap=Math.floor(14-Math.abs(dx)*.46+noise*1.6)
+   if(cap>0)rect(x,h,1,cap,(peak<399)===(dx>0)?snow:'#b38ea0')
+  }
+  rect(x,Math.floor(64+7*Math.cos(x*.039)+noise),1,90,'#343c60')
+  rect(x,Math.floor(71+10*Math.sin((x-325)*.027)),1,90,'#1e2d49')
+ }
+ const ink='#101b30'
+ function pine(x,y,h){
+  rect(x,y-h,1,h,ink)
+  for(let i=2;i<h-2;i++){
+   const r=Math.floor(i*.18+(i%5)*.36)
+   rect(x-r,y-h+i,2*r+1,1,ink)
+  }
+ }
+ for(let x=0;x<600;x+=3){
+  const y=Math.round(82+10*Math.sin((x-332)*.026))
+  rect(x,y,3,30,ink)
+  pine(x,y+3,Math.floor(6+5*(1+Math.sin(x*71))+Math.max(0,x-530)*.52))
+ }
+ // Fire lookout above the tree line.
+ for(let i=0;i<44;i++){
+  const r=7+Math.floor(i/10)
+  rect(518-r,40+i,2,1,ink);rect(518+r,40+i,2,1,ink)
+  const cross=Math.round(r*(1-2*(i%17)/17))
+  rect(518+cross,40+i,2,1,ink);rect(518-cross,40+i,2,1,ink)
+ }
+ rect(503,38,32,3,ink);rect(507,27,24,11,ink)
+ for(let i=0;i<8;i++)rect(518-i*2,20+i,2+i*4,1,ink)
+ for(let i=0;i<5;i++)rect(509+i*4,29,3,5,i<3?'#ffdc86':'#f38b59')
+ rect(522,10,1,15,ink);rect(521,9,3,2,'#ff9168')
+ rect(503,35,32,1,ink)
+ for(let i=0;i<9;i++)rect(503+i*4,35,1,4,ink)
 }
-for(let x=0;x<602;x+=5){
- const size=Math.floor(4+Math.sin(x)*3+Math.abs(x-443)*.15)
- for(let k=0;k<size;k++){const w=Math.floor(k*.14+(k%6)*.5);rect(x-w,90-size+k,w*2+1,1,'#161535')}
-}
+drawPass()
 function applyTheme(theme){
  const styles={summit1g:['#100f12','#ff872e'],xqc:['#100c24','#4eeaff'],arcade:['#18142e','#f2a7ff'],scifi:['#061924','#50e3ef'],fantasy:['#11201e','#f3c87c'],cozy:['#271923','#ffbc98']}
  if(!theme||!Object.hasOwn(styles,theme.style))return
@@ -870,10 +913,10 @@ function assignments(){
  add(body,'em',taskState(id),rank(id)===0?'review':'done')
  add(body,'small',id)
  add(body,'strong',d.items[id].title)
+ add(body,'p',(last.author==='agent'?'':'You · ')+last.text)
  thumbnails(body,last.attachments,d.items[id].title,id,last.originals)
  if(!last.clips?.length)clipLinks(body,d.items[id],d.items[id].title,id)
  clipLinks(body,last,d.items[id].title,id)
- add(body,'p',(last.author==='agent'?'':'You · ')+last.text)
  const btn=add(card,'button',rank(id)===0?'Give feedback':'View thread')
  btn.onclick=()=>openThread(id)
  }
