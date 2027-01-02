@@ -238,6 +238,44 @@ def review_agent_badges(page, project):
         page.click("#compact")
         assert page.locator("#tasks article .threadBadge").count() == 6
         page.click("#compact")
+        # Hiding a provider removes its controls, history and waiting count.
+        page.set_viewport_size({"width": 1280, "height": 844})
+        def choose_agents(*visible):
+            page.click("#customize")
+            for key in ("t3", "codex", "claude", "cursor", "grok", "antigravity"):
+                page.locator(f'#layoutSettings input[value="agent:{key}"]').set_checked(key in visible)
+            page.click("#layoutSettings .primary")
+
+        choose_agents("cursor")
+        page.reload()
+        page.wait_for_selector(".compactAgents button[data-phase=working]")
+        assert row.locator(".threadBadge").all_inner_texts() == ["Cursor · Working"]
+        page.click("#compact")
+        assert page.locator("#tasks article .threadBadge").all_inner_texts() == ["Cursor · Working"]
+        page.click("#compact")
+        row.locator(".compactName").click()
+        page.click("#agentDrawer summary")
+        assert page.inner_text("#agentSummary") == "1 working"
+        assert page.locator(".localAgents option").all_text_contents() == ["Cursor"]
+        assert page.locator(".agentHistory .threadBadge").count() == 1
+        assert not page.locator(".t3Panel").count()
+        page.click("#dismissThread")
+        choose_agents("t3")
+        assert row.locator(".threadBadge").count() == 1
+        row.locator(".compactName").click()
+        page.click("#agentDrawer summary")
+        assert page.is_visible(".t3Panel") and not page.locator(".localAgents").count()
+        page.click("#dismissThread")
+        choose_agents()
+        assert not row.locator(".threadBadge").count()
+        row.locator(".compactName").click()
+        assert not page.locator("#agentDrawer").count()
+        page.click("#dismissThread")
+        page.click("#customize")
+        page.get_by_role("button", name="Show all", exact=True).click()
+        page.click("#layoutSettings .primary")
+        page.evaluate("pollAgents(true)")
+        assert row.locator(".threadBadge").count() == 6
         # One linked agent should fit the same lines as an unlinked task.
         runs[:] = [dict(runs[0], guid=board["items"]["camera"]["guid"])]
         page.evaluate("pollAgents(true)")

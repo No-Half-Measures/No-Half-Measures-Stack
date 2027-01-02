@@ -296,6 +296,7 @@ body:not([data-style]) #tasks .compactRow:hover{background:#24384e}
 #rail #customize{margin-top:12px;border-top:1px solid var(--edge);border-radius:0;font-size:var(--caption)}
 #layoutSettings{max-width:540px;width:94%;padding:clamp(14px,4vw,24px)}
 #layoutSettings p{color:var(--dim);font-size:var(--body);line-height:1.45}
+#layoutSettings fieldset[hidden]{display:none}
 #layoutSettings fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:0;border-top:1px solid var(--edge);padding:6px 0;margin:14px 0 0;min-width:0}
 #layoutSettings legend{padding:0 10px 0 0;color:var(--key);font-weight:600}
 #layoutSettings label{margin:0;display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-size:var(--body)}

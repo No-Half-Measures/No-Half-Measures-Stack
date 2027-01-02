@@ -68,13 +68,24 @@ function customizeDashboard(apply){
    label.append(name)
    checks.set(key,input)
   }
+  return box
  }
  group('Navigation',Object.entries(devViews).filter(([key])=>key!=='Board').map(([key,[name]])=>[key,name]))
  group('Work board',[['Play',d.demo?'Review clip button':'Play game button'],['Agents','Agent sessions and badges'],['Gallery','Screenshots sidebar'],['Changes','Recent changes']])
+ const master=checks.get('Agents')
+ if(master){
+  const choices=Object.entries(localProviders).map(([key,p])=>['agent:'+key,p.name])
+  const agents=group('Agents',[['agent:t3','T3 Code'],...choices])
+  master.onchange=()=>{agents.hidden=!master.checked}
+  master.onchange()
+ }
  const error=ui(modal,'div','devError')
  error.setAttribute('role','alert')
  const actions=ui(modal,'div','devLine')
- act(actions,'Show all',()=>checks.forEach(input=>input.checked=true))
+ act(actions,'Show all',()=>{
+  checks.forEach(input=>input.checked=true)
+  if(master)master.onchange()
+ })
  act(actions,'Cancel',()=>modal.close())
  act(actions,d.demo?'Apply layout':'Save layout',()=>{
   const hidden=[...checks.keys()].filter(key=>!checks.get(key).checked)

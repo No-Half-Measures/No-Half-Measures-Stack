@@ -487,6 +487,7 @@ body:not([data-style]) #tasks .compactRow:hover{background:#24384e}
 #rail #customize{margin-top:12px;border-top:1px solid var(--edge);border-radius:0;font-size:var(--caption)}
 #layoutSettings{max-width:540px;width:94%;padding:clamp(14px,4vw,24px)}
 #layoutSettings p{color:var(--dim);font-size:var(--body);line-height:1.45}
+#layoutSettings fieldset[hidden]{display:none}
 #layoutSettings fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:0;border-top:1px solid var(--edge);padding:6px 0;margin:14px 0 0;min-width:0}
 #layoutSettings legend{padding:0 10px 0 0;color:var(--key);font-weight:600}
 #layoutSettings label{margin:0;display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-size:var(--body)}
@@ -577,12 +578,28 @@ body:not([data-style]) #tasks .compactRow:hover{background:#24384e}
 <script>
 const cache=new Map(),sandboxStorage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)}
 const $=s=>document.querySelector(s), d=JSON.parse($('#data').textContent), rows=Object.entries(d.items), viewer=$('dialog')
+const localProviders={
+ codex:{name:'Codex',cmd:'codex',docs:'https://developers.openai.com/codex/cli/'},
+ claude:{name:'Claude Code',cmd:'claude',docs:'https://code.claude.com/docs/en/quickstart'},
+ cursor:{name:'Cursor',cmd:'cursor-agent',docs:'https://cursor.com/cli'},
+ grok:{name:'Grok Build',cmd:'grok',docs:'https://github.com/xai-org/grok-build#installing-the-released-binary'},
+ antigravity:{name:'Antigravity',cmd:'agy',docs:'https://antigravity.google/docs/cli/'}
+}
 const layoutKey='dashboard-layout-'+d.projectId
 let hiddenParts=new Set()
 try{
  const saved=JSON.parse(sandboxStorage.getItem(layoutKey))
  if(!d.demo&&Array.isArray(saved))hiddenParts=new Set(saved)
 }catch{}
+function agentVisible(id){
+ return !hiddenParts.has('Agents')&&!hiddenParts.has('agent:'+id)
+}
+function visibleCliIds(){
+ return Object.keys(localProviders).filter(agentVisible)
+}
+function taskRuns(item){
+ return localState.runs.filter(r=>r.guid===item.guid&&agentVisible(r.provider))
+}
 const savedItems=new Set(Object.keys(d.items))
 const cacheKey='requests-'+d.projectId
 for(const [key,item] of Object.entries(cached()))if(!d.items[key]){if(!item.guid){item.guid=crypto.randomUUID();try{const cache=cached();cache[key]=item;sandboxStorage.setItem(cacheKey,JSON.stringify(cache))}catch{}}rows.unshift([key,item]);d.items[key]=item}
@@ -725,7 +742,7 @@ function renderRunList(parent,item){
  }
 }
 async function refreshThreads(){
- if(!token||d.demo||hiddenParts.has('Agents')||document.hidden||!rows.some(([,t])=>t.t3Threads?.length))return
+ if(!token||d.demo||!agentVisible('t3')||document.hidden||!rows.some(([,t])=>t.t3Threads?.length))return
  if(liveRequest)return liveRequest
  liveRequest=(async()=>{
  let result={}
@@ -856,9 +873,8 @@ function workIcon(parent,path,label){
  parent.append(icon)
 }
 function workAgentBadges(states,id,t){
- if(hiddenParts.has('Agents'))return
- if(t.t3Threads?.length)threadBadge(states,t.t3Threads.at(-1),id)
- if(!d.demo&&document.body.dataset.token){
+ if(agentVisible('t3')&&t.t3Threads?.length)threadBadge(states,t.t3Threads.at(-1),id)
+ if(!d.demo&&document.body.dataset.token&&visibleCliIds().length){
   const local=add(states,'span')
   local.className='providerBadges'
   local.dataset.guid=t.guid
@@ -1970,28 +1986,31 @@ function referencePanel(id){
  const videos=add(panel,'div');videos.id='taskClips';videos.className='taskMedia'
  renderTaskClips(id)
  renderTaskShots(id)
- if(!d.demo&&!hiddenParts.has('Agents')){
+ if(!d.demo&&(agentVisible('t3')||visibleCliIds().length)){
  const drawer=add(panel,'details');drawer.id='agentDrawer'
  const head=add(drawer,'summary')
  head.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="3" width="17" height="14" rx="3"/><path d="m5 7 3 3-3 3m5 0h4"/></svg>Agent sessions'
  const summary=add(head,'span');summary.id='agentSummary';summary.setAttribute('aria-live','polite')
- agentControls(drawer,d.items[id])
- t3Panel(drawer,d.items[id])
+ if(visibleCliIds().length)agentControls(drawer,d.items[id])
+ if(agentVisible('t3'))t3Panel(drawer,d.items[id])
  updateAgentSummary()
  }
 }
 function updateAgentSummary(){
  const label=$('#agentSummary'),item=d.items[currentTask]
  if(!label||!item)return
- const phases=localState.runs.filter(r=>r.guid===item.guid).map(r=>r.phase)
- for(const run of item.t3Threads||[]){
+ const phases=taskRuns(item).map(r=>r.phase)
+ if(agentVisible('t3'))for(const run of item.t3Threads||[]){
  const live=t3Live.get(run.id)
  phases.push(live?.prompt?'input':live?.phase)
  }
  const waiting=phases.filter(x=>x==='input').length
  const working=phases.filter(x=>['working','starting','queued','background'].includes(x)).length
  const state=waiting?'input':working?'working':'idle'
- const text=waiting?waiting+' waiting for you':phases.includes('blocked')?'Needs attention':working?working+' working':phases.length?phases.length+' linked · View sessions':'CLI agents & T3 Code'
+ const cli=visibleCliIds()
+ const cliLabel=cli.length===1?localProviders[cli[0]].name:cli.length?'CLI agents':''
+ const available=[cliLabel,agentVisible('t3')?'T3 Code':''].filter(Boolean).join(' & ')
+ const text=waiting?waiting+' waiting for you':phases.includes('blocked')?'Needs attention':working?working+' working':phases.length?phases.length+' linked · View sessions':available
  if(label.textContent!==text)label.textContent=text
  label.dataset.state=state
 }
@@ -2044,13 +2063,6 @@ function followReference(){
  $('#notice').textContent='This task was not found in this project.'
  }
 }
-const localProviders={
- codex:{name:'Codex',cmd:'codex',docs:'https://developers.openai.com/codex/cli/'},
- claude:{name:'Claude Code',cmd:'claude',docs:'https://code.claude.com/docs/en/quickstart'},
- cursor:{name:'Cursor',cmd:'cursor-agent',docs:'https://cursor.com/cli'},
- grok:{name:'Grok Build',cmd:'grok',docs:'https://github.com/xai-org/grok-build#installing-the-released-binary'},
- antigravity:{name:'Antigravity',cmd:'agy',docs:'https://antigravity.google/docs/cli/'}
-}
 let localState={runs:[],available:{}},agentBusy=false,agentPanel=null,selectedRun=null,agentPolling=false
 const phaseNames={linked:'Linked',working:'Working',input:'Waiting for you',finished:'Finished',failed:'Failed',unknown:'Status unknown',blocked:'Needs attention'}
 async function localRequest(action,extra={}){
@@ -2069,6 +2081,7 @@ function showLocalBadges(){
  updateAgentSummary()
  const byTask=new Map()
  for(const run of localState.runs){
+  if(!agentVisible(run.provider))continue
   if(!byTask.has(run.guid))byTask.set(run.guid,new Map())
   const providers=byTask.get(run.guid),previous=providers.get(run.provider)
   if(!previous||sessionRank(run.phase)<sessionRank(previous.phase))providers.set(run.provider,run)
@@ -2087,9 +2100,9 @@ function agentControls(parent,item){
  const panel=add(parent,'div');panel.className='localAgents'
  const head=add(panel,'div');head.className='links'
  add(head,'strong','CLI agents')
- if(!token){add(panel,'p','Run Open dashboard.cmd to start a session with Codex, Claude Code, Cursor, Grok Build or Antigravity.');return}
+ if(!token){add(panel,'p','Run Open dashboard.cmd to start a CLI session for this task.');return}
  const select=add(head,'select');select.setAttribute('aria-label','CLI agent')
- for(const [id,p] of Object.entries(localProviders)){const opt=add(select,'option',p.name);opt.value=id}
+ for(const id of visibleCliIds()){const opt=add(select,'option',localProviders[id].name);opt.value=id}
  const start=add(head,'button','Start session')
  start.className='launchAgent'
  const msg=add(panel,'p')
@@ -2114,7 +2127,7 @@ function renderAgentPanel(){
  if(!agentPanel?.panel.isConnected)return
  const {item,select,start,msg,list}=agentPanel,p=localProviders[select.value]
  const ok=localState.available[select.value]
- const runs=localState.runs.filter(r=>r.guid===item.guid)
+ const runs=taskRuns(item)
  start.disabled=!ok||agentBusy
  start.textContent=runs.some(r=>r.provider===select.value)?'Start another':'Start session'
  if(!agentBusy){
@@ -2181,7 +2194,7 @@ async function inspectRun(id,refresh=false){
  }catch(e){$('#agentError').textContent=e.message}
 }
 async function pollAgents(force=false){
- if(!token||d.demo||hiddenParts.has('Agents')||document.hidden||(!force&&agentPolling))return
+ if(!token||d.demo||!visibleCliIds().length||document.hidden||(!force&&agentPolling))return
  agentPolling=true
  try{
  const previous=localState
@@ -2450,13 +2463,24 @@ function customizeDashboard(apply){
    label.append(name)
    checks.set(key,input)
   }
+  return box
  }
  group('Navigation',Object.entries(devViews).filter(([key])=>key!=='Board').map(([key,[name]])=>[key,name]))
  group('Work board',[['Play',d.demo?'Review clip button':'Play game button'],['Agents','Agent sessions and badges'],['Gallery','Screenshots sidebar'],['Changes','Recent changes']])
+ const master=checks.get('Agents')
+ if(master){
+  const choices=Object.entries(localProviders).map(([key,p])=>['agent:'+key,p.name])
+  const agents=group('Agents',[['agent:t3','T3 Code'],...choices])
+  master.onchange=()=>{agents.hidden=!master.checked}
+  master.onchange()
+ }
  const error=ui(modal,'div','devError')
  error.setAttribute('role','alert')
  const actions=ui(modal,'div','devLine')
- act(actions,'Show all',()=>checks.forEach(input=>input.checked=true))
+ act(actions,'Show all',()=>{
+  checks.forEach(input=>input.checked=true)
+  if(master)master.onchange()
+ })
  act(actions,'Cancel',()=>modal.close())
  act(actions,d.demo?'Apply layout':'Save layout',()=>{
   const hidden=[...checks.keys()].filter(key=>!checks.get(key).checked)
