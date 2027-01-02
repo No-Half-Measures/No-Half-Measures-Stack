@@ -44,6 +44,22 @@ for event in events:
 
 
 class AgentTest(unittest.TestCase):
+    def test_installed_agent_detection(self):
+        with patch.object(sys, "path", [str(MODULE.parent), *sys.path]):
+            import board
+        with patch.object(board.agents, "locate", return_value=None) as locate, \
+             patch.object(board.t3bridge, "find_cli", return_value=None) as cli, \
+             patch.object(board.t3bridge, "desktop_found", return_value=False) as desktop, \
+             patch.object(subprocess, "Popen") as start:
+            self.assertEqual(board.detected_agents(MODULE.parent), "")
+            desktop.return_value = True
+            self.assertEqual(board.detected_agents(MODULE.parent), "t3")
+            desktop.return_value = False
+            cli.return_value = Path("t3")
+            locate.side_effect = lambda root, key: key == "grok"
+            self.assertEqual(board.detected_agents(MODULE.parent), "grok,t3")
+            start.assert_not_called()
+
     def test_external_session_identity(self):
         with tempfile.TemporaryDirectory() as temp:
             home = Path(temp).resolve()

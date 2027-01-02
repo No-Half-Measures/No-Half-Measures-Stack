@@ -17,8 +17,8 @@ SKILLS = {
     "game-dashboard": {
         "title": "Game Dashboard",
         "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-        "version": "0.1.0-beta.17",
-        "notes": "Choose which agents appear in task controls, session history, badges and waiting counts for each project.",
+        "version": "0.1.0-beta.18",
+        "notes": "Show detected agents by default. Override each agent with Show or Hide in Customize dashboard.",
         "files": ("SKILL.md", "agents/openai.yaml",
                   "references/themes.md", "references/video.md", "references/agent-sessions.md",
                   "assets/board.html", "assets/studio.css",

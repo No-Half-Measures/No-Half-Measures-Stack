@@ -307,3 +307,14 @@ body:not([data-style]) #tasks .compactRow:hover{background:#24384e}
  #layoutSettings button{padding:9px}
  #layoutSettings label{padding:4px 6px 4px 0}
 }
+
+#agentModes{column-gap:14px;row-gap:8px}
+#agentModes small,#agentModes button{grid-column:1/-1}
+#agentModes small{color:var(--dim);font:inherit;font-size:var(--caption);line-height:1.4}
+#layoutSettings #agentModes label{display:grid;gap:4px;min-width:0;padding:0}
+#agentModes select{width:100%;min-width:0;padding:7px 4px;font-size:var(--body)}
+#agentModes button{justify-self:start;background:none;color:var(--key);border:none;padding:6px 0;box-shadow:none}
+@media(min-width:560px){
+ #layoutSettings #agentModes{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:360px){#agentModes select{font-size:var(--caption)}}

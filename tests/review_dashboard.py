@@ -182,7 +182,7 @@ def review_agent_badges(page, project):
     item = board["items"]["jump"]
     item["t3Threads"] = [{"id": key, "started": item["updated"]} for key in ("first", "latest")]
     html = before + '<script type="application/json" id="data">' + json.dumps(board) + "</script>" + after
-    html = html.replace('data-token=""', 'data-token="sample"').replace(
+    html = html.replace('data-token=""', 'data-token="sample" data-installed="cursor"').replace(
         'id="readState"></script>', 'id="readState">{"seen":{}}</script>')
     runs = [dict(id=str(i), provider=provider, phase=phase, guid=item["guid"], updated=1000-i)
             for i, (provider, phase) in enumerate([("codex", "finished"), ("claude", "working"),
@@ -212,6 +212,32 @@ def review_agent_badges(page, project):
     try:
         page.goto("http://board.invalid/")
         row = page.locator(".compactRow").filter(has_text="Jump height")
+        page.set_viewport_size({"width": 1280, "height": 844})
+        page.wait_for_selector(".compactAgents button[data-phase=working]")
+        assert row.locator(".threadBadge").all_inner_texts() == ["Cursor · Working"]
+        html = html.replace('data-installed="cursor"', 'data-installed=""')
+        page.reload()
+        row.locator(".compactName").click()
+        assert not page.locator("#agentDrawer").count()
+        page.click("#dismissThread")
+        html = html.replace('data-installed=""', 'data-installed="cursor"')
+        page.reload()
+        page.click("#customize")
+        assert page.inner_text('#agentModes [name=cursor] option:checked') == "Auto · detected"
+        assert page.inner_text('#agentModes [name=grok] option:checked') == "Auto · not found"
+        page.select_option('#agentModes [name=cursor]',"hide")
+        page.select_option('#agentModes [name=grok]',"show")
+        page.click("#layoutSettings .primary")
+        page.reload()
+        page.wait_for_selector(".compactAgents button[data-phase=input]")
+        assert row.locator(".threadBadge").all_inner_texts() == ["Grok Build · Waiting for you"]
+        page.click("#customize")
+        page.click("#agentModes button")
+        page.click("#layoutSettings .primary")
+        assert row.locator(".threadBadge").all_inner_texts() == ["Cursor · Working"]
+        page.click("#customize")
+        page.get_by_role("button", name="Show all", exact=True).click()
+        page.click("#layoutSettings .primary")
         page.wait_for_selector(".compactAgents button[data-phase=input]")
         page.evaluate("refreshThreads()")
         assert row.locator(".threadBadge").count() == 6
@@ -243,7 +269,7 @@ def review_agent_badges(page, project):
         def choose_agents(*visible):
             page.click("#customize")
             for key in ("t3", "codex", "claude", "cursor", "grok", "antigravity"):
-                page.locator(f'#layoutSettings input[value="agent:{key}"]').set_checked(key in visible)
+                page.select_option(f'#agentModes [name="{key}"]', "show" if key in visible else "hide")
             page.click("#layoutSettings .primary")
 
         choose_agents("cursor")

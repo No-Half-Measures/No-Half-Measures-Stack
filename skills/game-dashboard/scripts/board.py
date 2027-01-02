@@ -719,6 +719,23 @@ def read_marks(root,board,changes=None):
     return state
 
 
+def detected_agents(root):
+    """Only expose provider names in the live page. Never run a CLI to detect it."""
+    found=[]
+    for key in agents.TOOLS:
+        try:
+            if agents.locate(root,key):
+                found.append(key)
+        except (OSError,RuntimeError):
+            continue
+    try:
+        if t3bridge.find_cli(root.parent) or t3bridge.desktop_found():
+            found.append("t3")
+    except (OSError,RuntimeError):
+        pass
+    return ",".join(found)
+
+
 def serve(root,args,data):
     token = secrets.token_urlsafe()
     launch_lock = threading.Lock()
@@ -790,7 +807,8 @@ def serve(root,args,data):
                     page=template.replace("__BOARD__",(root/"board.json").read_text(encoding="utf8").replace("<",r"\u003c"))
                     marks=read_marks(root,json.loads((root/"board.json").read_bytes()))
                 page=page.replace('id="readState"></script>', 'id="readState">'+json.dumps(marks).replace("<",r"\u003c")+'</script>',1)
-                self.reply(page.replace('data-token=""',f'data-token="{token}"',1).encode(),"text/html; charset=utf-8")
+                attrs=f'data-token="{token}" data-installed="{detected_agents(root)}"'
+                self.reply(page.replace('data-token=""',attrs,1).encode(),"text/html; charset=utf-8")
             elif re.fullmatch(r"/banner-[a-f0-9]{32}\.(png|jpg|webp)",self.path):
                 path=root/self.path[1:]
                 if path.resolve().parent!=root or path.is_symlink() or not path.is_file():

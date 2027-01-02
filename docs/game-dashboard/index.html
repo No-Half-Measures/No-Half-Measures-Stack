@@ -499,6 +499,17 @@ body:not([data-style]) #tasks .compactRow:hover{background:#24384e}
  #layoutSettings label{padding:4px 6px 4px 0}
 }
 
+#agentModes{column-gap:14px;row-gap:8px}
+#agentModes small,#agentModes button{grid-column:1/-1}
+#agentModes small{color:var(--dim);font:inherit;font-size:var(--caption);line-height:1.4}
+#layoutSettings #agentModes label{display:grid;gap:4px;min-width:0;padding:0}
+#agentModes select{width:100%;min-width:0;padding:7px 4px;font-size:var(--body)}
+#agentModes button{justify-self:start;background:none;color:var(--key);border:none;padding:6px 0;box-shadow:none}
+@media(min-width:560px){
+ #layoutSettings #agentModes{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:360px){#agentModes select{font-size:var(--caption)}}
+
 </style><body data-token="">
 <div id="shell"><div id="rail" hidden></div><main><header><svg width="32" height="28" viewBox="0 0 16 14" fill="currentColor"><path fill-rule="evenodd" d="M3 1h2v2H3zm8 0h2v2h-2zM3 5V3h10v2h2v6h-2V9h-2v2H5V9H3v2H1V5zm2 0v2h2V5zm4 0v2h2V5zm-6 6h2v2H3zm8 0h2v2h-2z"/></svg>Game dashboard · Demo<span id="stamp"></span><button class="primary" id="new">＋ Add work</button></header>
 <details id="updates" hidden>
@@ -591,8 +602,14 @@ try{
  const saved=JSON.parse(sandboxStorage.getItem(layoutKey))
  if(!d.demo&&Array.isArray(saved))hiddenParts=new Set(saved)
 }catch{}
+const installedAgents=new Set((document.body.dataset.installed||'').split(',').filter(Boolean))
+function agentMode(id){
+ if(hiddenParts.has('agent:'+id))return 'hide'
+ return hiddenParts.has('showAgent:'+id)?'show':'auto'
+}
 function agentVisible(id){
- return !hiddenParts.has('Agents')&&!hiddenParts.has('agent:'+id)
+ const mode=agentMode(id)
+ return !hiddenParts.has('Agents')&&(mode==='show'||mode==='auto'&&installedAgents.has(id))
 }
 function visibleCliIds(){
  return Object.keys(localProviders).filter(agentVisible)
@@ -2467,10 +2484,26 @@ function customizeDashboard(apply){
  }
  group('Navigation',Object.entries(devViews).filter(([key])=>key!=='Board').map(([key,[name]])=>[key,name]))
  group('Work board',[['Play',d.demo?'Review clip button':'Play game button'],['Agents','Agent sessions and badges'],['Gallery','Screenshots sidebar'],['Changes','Recent changes']])
- const master=checks.get('Agents')
+ const master=checks.get('Agents'),modes=new Map()
  if(master){
-  const choices=Object.entries(localProviders).map(([key,p])=>['agent:'+key,p.name])
-  const agents=group('Agents',[['agent:t3','T3 Code'],...choices])
+  const agents=group('Agents',[])
+  agents.id='agentModes'
+  ui(agents,'small','',document.body.dataset.token
+   ?'Auto checks for installed agents on reload. Choose Show for setup help.'
+   :'Open dashboard.cmd checks for installed agents. In this file, Auto hides agents. Choose Show to display one.')
+  const choices=Object.entries(localProviders).map(([key,p])=>[key,p.name])
+  for(const [id,name] of [['t3','T3 Code'],...choices]){
+   const label=ui(agents,'label','',name)
+   const select=ui(label,'select')
+   select.name=id
+   const status=!document.body.dataset.token?'offline':installedAgents.has(id)?'detected':'not found'
+   select.add(new Option('Auto · '+status,'auto'))
+   select.add(new Option('Show','show'))
+   select.add(new Option('Hide','hide'))
+   select.value=agentMode(id)
+   modes.set(id,select)
+  }
+  act(agents,'Use Auto for all agents',()=>modes.forEach(select=>select.value='auto'))
   master.onchange=()=>{agents.hidden=!master.checked}
   master.onchange()
  }
@@ -2479,11 +2512,16 @@ function customizeDashboard(apply){
  const actions=ui(modal,'div','devLine')
  act(actions,'Show all',()=>{
   checks.forEach(input=>input.checked=true)
+  modes.forEach(select=>select.value='show')
   if(master)master.onchange()
  })
  act(actions,'Cancel',()=>modal.close())
  act(actions,d.demo?'Apply layout':'Save layout',()=>{
   const hidden=[...checks.keys()].filter(key=>!checks.get(key).checked)
+  for(const [id,select] of modes){
+   if(select.value==='hide')hidden.push('agent:'+id)
+   if(select.value==='show')hidden.push('showAgent:'+id)
+  }
   try{if(!d.demo)sandboxStorage.setItem(layoutKey,JSON.stringify(hidden))}
   catch{error.textContent='Could not save the layout. Allow storage for this site and try again.';return}
   hiddenParts=new Set(hidden)

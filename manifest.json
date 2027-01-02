@@ -3,10 +3,10 @@
     "game-dashboard": {
       "title": "Game Dashboard",
       "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-      "version": "0.1.0-beta.17",
-      "notes": "Choose which agents appear in task controls, session history, badges and waiting counts for each project.",
-      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.17/game-dashboard-0.1.0-beta.17.zip",
-      "sha256": "384394a1fc9f9872df5e5f0b527b940a55cf1a0aa72d0fd537a6adf4e5eb0536"
+      "version": "0.1.0-beta.18",
+      "notes": "Show detected agents by default. Override each agent with Show or Hide in Customize dashboard.",
+      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.18/game-dashboard-0.1.0-beta.18.zip",
+      "sha256": "ee8c557bbafe8c39e9bad10994da14a3d75bfc2094aed737345090c5b3283b0d"
     },
     "make-no-mistakes": {
       "title": "Make No Mistakes",

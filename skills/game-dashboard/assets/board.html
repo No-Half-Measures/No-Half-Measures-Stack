@@ -281,8 +281,14 @@ try{
  const saved=JSON.parse(localStorage.getItem(layoutKey))
  if(!d.demo&&Array.isArray(saved))hiddenParts=new Set(saved)
 }catch{}
+const installedAgents=new Set((document.body.dataset.installed||'').split(',').filter(Boolean))
+function agentMode(id){
+ if(hiddenParts.has('agent:'+id))return 'hide'
+ return hiddenParts.has('showAgent:'+id)?'show':'auto'
+}
 function agentVisible(id){
- return !hiddenParts.has('Agents')&&!hiddenParts.has('agent:'+id)
+ const mode=agentMode(id)
+ return !hiddenParts.has('Agents')&&(mode==='show'||mode==='auto'&&installedAgents.has(id))
 }
 function visibleCliIds(){
  return Object.keys(localProviders).filter(agentVisible)

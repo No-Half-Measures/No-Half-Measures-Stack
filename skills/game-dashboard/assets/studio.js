@@ -72,10 +72,26 @@ function customizeDashboard(apply){
  }
  group('Navigation',Object.entries(devViews).filter(([key])=>key!=='Board').map(([key,[name]])=>[key,name]))
  group('Work board',[['Play',d.demo?'Review clip button':'Play game button'],['Agents','Agent sessions and badges'],['Gallery','Screenshots sidebar'],['Changes','Recent changes']])
- const master=checks.get('Agents')
+ const master=checks.get('Agents'),modes=new Map()
  if(master){
-  const choices=Object.entries(localProviders).map(([key,p])=>['agent:'+key,p.name])
-  const agents=group('Agents',[['agent:t3','T3 Code'],...choices])
+  const agents=group('Agents',[])
+  agents.id='agentModes'
+  ui(agents,'small','',document.body.dataset.token
+   ?'Auto checks for installed agents on reload. Choose Show for setup help.'
+   :'Open dashboard.cmd checks for installed agents. In this file, Auto hides agents. Choose Show to display one.')
+  const choices=Object.entries(localProviders).map(([key,p])=>[key,p.name])
+  for(const [id,name] of [['t3','T3 Code'],...choices]){
+   const label=ui(agents,'label','',name)
+   const select=ui(label,'select')
+   select.name=id
+   const status=!document.body.dataset.token?'offline':installedAgents.has(id)?'detected':'not found'
+   select.add(new Option('Auto · '+status,'auto'))
+   select.add(new Option('Show','show'))
+   select.add(new Option('Hide','hide'))
+   select.value=agentMode(id)
+   modes.set(id,select)
+  }
+  act(agents,'Use Auto for all agents',()=>modes.forEach(select=>select.value='auto'))
   master.onchange=()=>{agents.hidden=!master.checked}
   master.onchange()
  }
@@ -84,11 +100,16 @@ function customizeDashboard(apply){
  const actions=ui(modal,'div','devLine')
  act(actions,'Show all',()=>{
   checks.forEach(input=>input.checked=true)
+  modes.forEach(select=>select.value='show')
   if(master)master.onchange()
  })
  act(actions,'Cancel',()=>modal.close())
  act(actions,d.demo?'Apply layout':'Save layout',()=>{
   const hidden=[...checks.keys()].filter(key=>!checks.get(key).checked)
+  for(const [id,select] of modes){
+   if(select.value==='hide')hidden.push('agent:'+id)
+   if(select.value==='show')hidden.push('showAgent:'+id)
+  }
   try{if(!d.demo)localStorage.setItem(layoutKey,JSON.stringify(hidden))}
   catch{error.textContent='Could not save the layout. Allow storage for this site and try again.';return}
   hiddenParts=new Set(hidden)
