@@ -159,7 +159,8 @@ def review_agent_badges(page, project):
         'id="readState"></script>', 'id="readState">{"seen":{}}</script>')
     runs = [dict(id=str(i), provider=provider, phase=phase, guid=item["guid"], updated=1000-i)
             for i, (provider, phase) in enumerate([("codex", "finished"), ("claude", "working"),
-                                                   ("antigravity", "linked"), ("codex", "input")])]
+                                                   ("antigravity", "linked"), ("codex", "input"),
+                                                   ("cursor", "working"), ("grok", "input")])]
     threads = {"first": {"phase": "input", "url": "t3code://threads/demo/first"},
                "latest": {"phase": "working", "url": "t3code://threads/demo/latest"}}
 
@@ -175,7 +176,7 @@ def review_agent_badges(page, project):
                 assert body["run"] == "3"
                 return route.fulfill(json=dict(phase="input", messages=[], session="sample"))
             assert body["action"] == "status"
-            return route.fulfill(json=dict(runs=runs, available={}))
+            return route.fulfill(json=dict(runs=runs, available={"cursor": True, "grok": False}))
         if path == "t3/threads":
             return route.fulfill(json=threads)
         return route.fulfill(json={})
@@ -186,16 +187,18 @@ def review_agent_badges(page, project):
         row = page.locator(".compactRow").filter(has_text="Jump height")
         page.wait_for_selector(".compactAgents button[data-phase=input]")
         page.evaluate("refreshThreads()")
-        assert row.locator(".threadBadge").count() == 4
+        assert row.locator(".threadBadge").count() == 6
         assert "T3 · Waiting for you" in row.inner_text()
         assert "Codex · Waiting for you" in row.inner_text()
         assert "Claude Code · Working" in row.inner_text()
         assert "Antigravity · Linked" in row.inner_text()
+        assert "Cursor · Working" in row.inner_text()
+        assert "Grok Build · Waiting for you" in row.inner_text()
         assert not page.locator(".compactRow").filter(has_text="Follow the player").locator(".threadBadge").count()
         for width in (1280, 390, 320):
             page.set_viewport_size({"width": width, "height": 844})
             assert row.evaluate("el => el.scrollWidth <= el.clientWidth")
-        row.locator("button[data-phase=input]").click()
+        row.locator("button[data-phase=input]").filter(has_text="Codex").click()
         page.wait_for_selector("#agentView[open]")
         assert not page.is_visible("#discussion")
         page.click("#closeAgent")
@@ -206,7 +209,7 @@ def review_agent_badges(page, project):
         assert row.locator("a.threadBadge").get_attribute("href") == threads["latest"]["url"]
         assert "Codex · Finished" in row.inner_text()
         page.click("#compact")
-        assert page.locator("#tasks article .threadBadge").count() == 4
+        assert page.locator("#tasks article .threadBadge").count() == 6
         page.click("#compact")
         # One linked agent should fit the same lines as an unlinked task.
         runs[:] = [dict(runs[0], guid=board["items"]["camera"]["guid"])]
@@ -223,6 +226,18 @@ def review_agent_badges(page, project):
         assert row.evaluate("el => el.scrollWidth <= el.clientWidth")
         row.locator(".compactName").click()
         assert page.inner_text("#taskTitle") == "Jump height"
+        page.click("#dismissThread")
+        page.locator(".compactName").filter(has_text="Jump height").click()
+        page.click("#agentDrawer summary")
+        for width in (390, 880, 1280):
+            page.set_viewport_size({"width": width, "height": 844})
+            page.select_option(".localAgents select", "cursor")
+            assert page.is_enabled(".launchAgent")
+            assert "may incur charges" in page.inner_text(".localAgents")
+            page.select_option(".localAgents select", "grok")
+            assert page.is_disabled(".launchAgent")
+            assert "Install grok" in page.inner_text(".localAgents")
+            assert page.locator("#discussion").evaluate("el => el.scrollWidth <= el.clientWidth")
         page.click("#dismissThread")
         print("Mixed CLI and T3 badges, live transitions, responsive widths and session links checked")
     finally:

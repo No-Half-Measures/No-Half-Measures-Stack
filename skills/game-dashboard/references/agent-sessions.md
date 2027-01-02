@@ -11,11 +11,17 @@
 
 - In the live dashboard, expand Agent sessions on a linked task to read pending user questions. The bridge consults the local T3 statev2 projection read-only for waiting project threads. Only clicking Send answer calls t3 thread send with the reply over stdin. No answers are automatic. Confirm success only when T3 returns delivery answered for the matching request and thread. Grouped questions, multi-select, approvals, unavailable local data and unconfirmed deliveries require checking T3 Code. The CLI can queue a regular message if a question closes during delivery. Do not resend automatically.
 
-## Codex, Claude Code and Antigravity
+## CLI sessions
+
+- For Cursor and Grok Build, use dashboard-started sessions only. Cursor uses `cursor-agent` and Grok Build uses `grok`. Replies require a session ID from the CLI. Do not guess an external thread from the title or most recent session.
+
+### Link existing Codex, Claude Code and Antigravity sessions
 
 - Outside T3, use `python $board session-current` to check for an exact project match with CODEX_THREAD_ID, CLAUDE_CODE_SESSION_ID or ANTIGRAVITY_CONVERSATION_ID. Creating or activating relevant tasks with set links the verified session. T3 takes precedence. For unrelated backlog work pass `--session none --t3 none`.
 - For existing tasks use `python $board set TASK --session current` or supply a trusted exact `--session codex:ID`, `--session claude:ID` or `--session antigravity:ID`. Check sessions with get. Do not pick the newest session or infer one by title. Missing, ambiguous or mismatched identities stay unlinked. These switches never launch or resume a provider.
 - Linked means the native session was verified, not that it finished. No previous transcript is imported. Check that the native app is idle before explicitly resuming a session in the launcher. The dashboard tracks its own subsequent turns only.
+
+### Start or reply to a dashboard session
 
 - Use Open dashboard.cmd for the live controls. On a task, expand Agent sessions, choose a CLI and select Start session. This is an explicit user action that starts a potentially billable provider turn in the selected game. Do not launch sessions automatically. The dashboard uses the local signed-in CLI, never a provider API key entered on the board. Only launch in trusted projects.
 - The live dashboard shows its own CLI turns, refreshed every five seconds. Select a session badge to read final responses and send another turn to the same session ID. Native Windows terminal resume is available between turns. External terminal or desktop activity is not synchronized. Permission prompts stay in the native client.

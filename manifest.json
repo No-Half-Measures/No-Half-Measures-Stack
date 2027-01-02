@@ -3,10 +3,10 @@
     "game-dashboard": {
       "title": "Game Dashboard",
       "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-      "version": "0.1.0-beta.14",
-      "notes": "Agent badges sit inline with task priority and status in Compact view, including on narrow screens.",
-      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.14/game-dashboard-0.1.0-beta.14.zip",
-      "sha256": "979fde2d854d14278a180bd62f37c32474f4ae7fbae7cf9cecc8bb14c59a654e"
+      "version": "0.1.0-beta.15",
+      "notes": "Start Cursor and Grok Build CLI sessions from a task, follow status and reply from the board.",
+      "url": "https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.15/game-dashboard-0.1.0-beta.15.zip",
+      "sha256": "e35360f46425f6998f3067869acb5eb06d9dfa89326edb08e6112f8e7d50a634"
     },
     "make-no-mistakes": {
       "title": "Make No Mistakes",

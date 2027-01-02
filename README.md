@@ -14,7 +14,7 @@ Share this repository link with your coding agent. It can show available skills,
 
 | Skill | What it does | Version |
 | --- | --- | --- |
-| [Game Dashboard](skills/game-dashboard/README.md) | Track game development, review footage and send playtest feedback to your agent. | 0.1.0-beta.14 |
+| [Game Dashboard](skills/game-dashboard/README.md) | Track game development, review footage and send playtest feedback to your agent. | 0.1.0-beta.15 |
 | [Make No Mistakes](skills/make-no-mistakes/README.md) | Choose focused checks, regression tests or independent code reviewers. | 0.1.0-beta.2 |
 
 ### Make No Mistakes
@@ -29,9 +29,9 @@ One skill, three modes. **Make no mistakes** checks the fix and nearby behavior.
 
 ### Game Dashboard
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.14/game-dashboard-0.1.0-beta.14.zip)**
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.15/game-dashboard-0.1.0-beta.15.zip)**
 
-Send a task to **T3 Code**, **Codex**, **Claude Code** or **Antigravity** from the installed dashboard. [See how it works](#send-a-task-to-your-agent).
+Send a task to **T3 Code**, **Codex**, **Claude Code**, **Cursor**, **Grok Build** or **Antigravity** from the installed dashboard. [See how it works](#send-a-task-to-your-agent).
 
 See what your agent is working on, what’s blocked, and what needs your playtest. In Drift Ridge, compare the morning and dusk screenshots, then open the rider visibility task to mark the exact frame where the helmet disappears.
 
@@ -53,7 +53,7 @@ To try it offline, open `docs/game-dashboard/index.html` in your browser. On Git
 Open `.game-dashboard/Open dashboard.cmd` in a trusted game project. Choose a task or bug and expand **Agent sessions**.
 
 - For **T3 Code**, select **Start T3 thread** to use the project's default provider and model.
-- For **Codex**, **Claude Code** or **Antigravity**, choose the agent under **CLI agents** and select **Start session**.
+- For **Codex**, **Claude Code**, **Cursor**, **Grok Build** or **Antigravity**, choose the agent under **CLI agents** and select **Start session**.
 
 The agent gets the task link and ID, with instructions to check the description, feedback and linked media. Open the session badge to follow progress and answer supported questions. Handle permission prompts in the agent’s own app.
 
@@ -68,9 +68,9 @@ Start a thread for the checkpoint task, answer the agent’s question about wher
 
 [View the T3 Code question as a still image](docs/game-dashboard/images/t3-thread.png)
 
-#### Codex, Claude Code and Antigravity
+#### Codex, Claude Code, Cursor, Grok Build and Antigravity
 
-Choose a CLI agent and start a session. This example shows Claude Code working on a helmet visibility bug.
+Choose a CLI agent and start a session. For Cursor, install and sign in to `cursor-agent`. For [Grok Build](https://github.com/xai-org/grok-build#installing-the-released-binary), use `grok`. This example shows Claude Code working on a helmet visibility bug.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/game-dashboard/images/agent-session.png">

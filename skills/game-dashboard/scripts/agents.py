@@ -13,8 +13,10 @@ import tempfile
 import time
 import uuid
 
-TOOLS={"codex":"codex","claude":"claude","antigravity":"agy"}
-NAMES={"codex":"Codex","claude":"Claude Code","antigravity":"Antigravity"}
+TOOLS={"codex":"codex","claude":"claude","antigravity":"agy",
+       "cursor":"cursor-agent","grok":"grok"}
+NAMES={"codex":"Codex","claude":"Claude Code","antigravity":"Antigravity",
+       "cursor":"Cursor","grok":"Grok Build"}
 ID=re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,160}")
 QUESTION="DASHBOARD_QUESTION:"
 RULES="""If you need a decision from the user, finish your turn with DASHBOARD_QUESTION: followed by a single clear question. Optionally list short choices on separate lines beginning with DASHBOARD_OPTION: . Do not simulate an answer. If a native tool permission or sign-in is required, finish with DASHBOARD_BLOCKED: and explain what is needed. Never treat a reply as permission to bypass provider safeguards. Otherwise finish with your result and verification. Never start another agent or session on your own."""
@@ -151,11 +153,20 @@ def locate(root,provider):
     folders=[Path(s.strip('"')) for s in os.get_exec_path() if s]
     folders.extend([home/".local/bin",home/".npm-global/bin",home/"AppData/Local/Programs/OpenAI/Codex/bin",
                     home/"AppData/Local/agy/bin",home/"AppData/Roaming/npm",Path("/opt/homebrew/bin"),Path("/usr/local/bin")])
+    if provider=="cursor":
+        folders.append(home/"AppData/Local/cursor-agent")
+    if provider=="grok":
+        folders.append(home/".grok/bin")
     for folder in folders:
         if not folder.is_absolute():
             continue
         for suffix in ((".exe",".cmd") if os.name=="nt" else ("",)):
             path=folder/(name+suffix)
+            # Only accept Cursor's generic agent alias from a Cursor installation.
+            if provider=="cursor" and not path.is_file():
+                alias=folder/("agent"+suffix)
+                if alias.is_file() and "cursor-agent" in alias.resolve().parts:
+                    path=alias
             if path.is_file() and os.access(path,os.X_OK) and root.parent not in path.resolve().parents and root.parent not in path.parents:
                 return path
     return None
@@ -164,6 +175,15 @@ def locate(root,provider):
 def command(provider,session=None,interactive=False):
     if session and not ID.fullmatch(session):
         raise ValueError("Invalid session ID")
+    if provider in ("cursor","grok"):
+        if interactive and not session:
+            raise ValueError("No native session")
+        resume=["--resume",session] if session else []
+        if interactive:
+            return resume
+        if provider=="cursor":
+            return ["--print","--output-format","stream-json",*resume]
+        return ["--output-format","streaming-json",*resume]
     if interactive:
         if not session:
             raise ValueError("No native session")
@@ -281,12 +301,25 @@ def extract(provider,obj):
             detail={"command_execution":"Running a command","file_change":"Editing files","mcp_tool_call":"Using a tool"}.get(item.get("type"),"Working")
         complete=event=="turn.completed"
         failed=event=="turn.failed"
-    elif provider=="claude":
+    elif provider=="grok":
+        session=None
+        if event=="text":
+            text=obj.get("data","")
+        elif event=="tool_call":
+            detail="Using a tool"
+        elif event=="error":
+            failed=True
+            text=obj.get("message","")
+        elif event=="end":
+            session=obj.get("sessionId")
+            complete=True
+            failed=obj.get("stopReason")!="end_turn"
+    elif provider in ("claude","cursor"):
         if event=="result":
             complete=True
             text=obj.get("result","")
             failed=bool(obj.get("is_error")) or obj.get("subtype","success")!="success"
-        elif event=="assistant":
+        elif event in ("assistant","tool_call"):
             detail="Working"
     else:
         if event=="result":
@@ -335,12 +368,21 @@ Implement and verify the selected work, update the board with evidence and inclu
             raise ValueError()
         inp=prompt if provider!="antigravity" else json.dumps({"event":"user","message":{"content":prompt}})
         args=[str(cli),*command(provider,session)]
-        with tempfile.TemporaryFile() as errors:
+        with contextlib.ExitStack() as stack:
+            errors=stack.enter_context(tempfile.TemporaryFile())
+            if provider=="grok":
+                # Keep task text and user replies out of shell arguments.
+                directory=stack.enter_context(tempfile.TemporaryDirectory(prefix="dashboard-"))
+                path=Path(directory)/"prompt.txt"
+                path.write_text(prompt,encoding="utf8")
+                args.extend(["--prompt-file",str(path)])
+                inp=None
             env=os.environ.copy()
             for key in (*SESSION_ENV.values(),"T3CODE_THREAD_ID"):
                 env.pop(key,None)
             proc=subprocess.Popen(args,cwd=root.parent,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=errors,
                                   creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+            stack.callback(proc.stdout.close)
             events=queue.Queue(maxsize=128)
             def consume():
                 try:
@@ -351,7 +393,8 @@ Implement and verify the selected work, update the board with evidence and inclu
                     events.put(None)
             threading.Thread(target=consume,daemon=True).start()
             try:
-                proc.stdin.write((inp+"\n").encode("utf8"))
+                if inp is not None:
+                    proc.stdin.write((inp+"\n").encode("utf8"))
                 proc.stdin.close()
             except BrokenPipeError:
                 pass
@@ -383,12 +426,15 @@ Implement and verify the selected work, update the board with evidence and inclu
                     heartbeat=0
                 if detail:
                     activity=detail
-                if isinstance(text,str) and text.strip():
+                if provider=="grok" and isinstance(text,str):
+                    result=(result+text)[-60000:]
+                elif isinstance(text,str) and text.strip():
                     result=text.strip()
                 done|=complete
                 failed|=error
                 denied|=bool(obj.get("permission_denials"))
             proc.wait()
+            result=result.strip()
             if failed or proc.returncode or not done:
                 errors.seek(0)
                 diag=errors.read(24000).decode("utf8","replace").lower()+" "+result.lower()

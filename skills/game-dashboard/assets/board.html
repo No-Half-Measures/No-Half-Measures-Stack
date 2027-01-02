@@ -1745,6 +1745,8 @@ function followReference(){
 const localProviders={
  codex:{name:'Codex',cmd:'codex',docs:'https://developers.openai.com/codex/cli/'},
  claude:{name:'Claude Code',cmd:'claude',docs:'https://code.claude.com/docs/en/quickstart'},
+ cursor:{name:'Cursor',cmd:'cursor-agent',docs:'https://cursor.com/cli'},
+ grok:{name:'Grok Build',cmd:'grok',docs:'https://github.com/xai-org/grok-build#installing-the-released-binary'},
  antigravity:{name:'Antigravity',cmd:'agy',docs:'https://antigravity.google/docs/cli/'}
 }
 let localState={runs:[],available:{}},agentBusy=false,agentPanel=null,selectedRun=null,agentPolling=false
@@ -1783,7 +1785,7 @@ function agentControls(parent,item){
  const panel=add(parent,'div');panel.className='localAgents'
  const head=add(panel,'div');head.className='links'
  add(head,'strong','CLI agents')
- if(!token){add(panel,'p','Use Open dashboard.cmd for Codex, Claude Code and Antigravity sessions.');return}
+ if(!token){add(panel,'p','Run Open dashboard.cmd to start a session with Codex, Claude Code, Cursor, Grok Build or Antigravity.');return}
  const select=add(head,'select');select.setAttribute('aria-label','CLI agent')
  for(const [id,p] of Object.entries(localProviders)){const opt=add(select,'option',p.name);opt.value=id}
  const start=add(head,'button','Start session')

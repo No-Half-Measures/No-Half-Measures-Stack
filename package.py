@@ -17,8 +17,8 @@ SKILLS = {
     "game-dashboard": {
         "title": "Game Dashboard",
         "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-        "version": "0.1.0-beta.14",
-        "notes": "Agent badges sit inline with task priority and status in Compact view, including on narrow screens.",
+        "version": "0.1.0-beta.15",
+        "notes": "Start Cursor and Grok Build CLI sessions from a task, follow status and reply from the board.",
         "files": ("SKILL.md", "agents/openai.yaml",
                   "references/themes.md", "references/video.md", "references/agent-sessions.md",
                   "assets/board.html", "assets/studio.css",

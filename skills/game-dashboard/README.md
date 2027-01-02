@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.14** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.15** · [MIT license](../../LICENSE)
 
 Game Dashboard keeps tasks and playtest feedback in your game folder. When your agent asks you to test a change, pause a clip and circle the problem. The next time your agent opens the board, it can see your reply and the frame you marked.
 
@@ -9,9 +9,9 @@ The board runs locally. You don't need a dashboard account.
 <!-- repository-tour -->
 [← No Half Measures Stack](../../README.md)
 
-Send a task to **T3 Code**, **Codex**, **Claude Code** or **Antigravity** from the installed dashboard. [See how it works](#send-a-task-to-your-agent).
+Send a task to **T3 Code**, **Codex**, **Claude Code**, **Cursor**, **Grok Build** or **Antigravity** from the installed dashboard. [See how it works](#send-a-task-to-your-agent).
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.14/game-dashboard-0.1.0-beta.14.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.15/game-dashboard-0.1.0-beta.15.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -27,7 +27,7 @@ Send a task to **T3 Code**, **Codex**, **Claude Code** or **Antigravity** from t
 Open `.game-dashboard/Open dashboard.cmd` in a trusted game project. Choose a task or bug and expand **Agent sessions**.
 
 - For **T3 Code**, select **Start T3 thread** to use the project's default provider and model.
-- For **Codex**, **Claude Code** or **Antigravity**, choose the agent under **CLI agents** and select **Start session**.
+- For **Codex**, **Claude Code**, **Cursor**, **Grok Build** or **Antigravity**, choose the agent under **CLI agents** and select **Start session**.
 
 The agent gets the task link and ID, with instructions to check the description, feedback and linked media. Open the session badge to follow progress and answer supported questions. Handle permission prompts in the agent’s own app.
 
@@ -42,9 +42,9 @@ Start a thread for the checkpoint task, answer the agent’s question about wher
 
 [View the T3 Code question as a still image](../../docs/game-dashboard/images/t3-thread.png)
 
-### Codex, Claude Code and Antigravity
+### Codex, Claude Code, Cursor, Grok Build and Antigravity
 
-Choose a CLI agent and start a session. This example shows Claude Code working on a helmet visibility bug.
+Choose a CLI agent and start a session. For Cursor, install and sign in to `cursor-agent`. For [Grok Build](https://github.com/xai-org/grok-build#installing-the-released-binary), use `grok`. This example shows Claude Code working on a helmet visibility bug.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="../../docs/game-dashboard/images/agent-session.png">
@@ -114,7 +114,7 @@ Group tasks into milestones and check which issues still block a playable build.
 | Plan and implement | Tasks, bugs, related work, milestones and searchable design notes |
 | Review changes | Live updates, unseen changes, screenshots, annotated clips and a playtest queue |
 | Verify a fix | Reproduction steps, logs, version details, build history and measured performance |
-| Work with agents | Optional T3 Code, Codex, Claude Code and Antigravity session links and supported replies |
+| Work with agents | Optional T3 Code, Codex, Claude Code, Cursor, Grok Build and Antigravity session links and supported replies |
 
 ## Install with your agent
 
@@ -183,7 +183,7 @@ The launcher can recover the last port if the previous version left a matching l
 
 - Python 3.9 or newer with SQLite and a modern browser. The core skill uses the Python standard library. The Windows launcher expects `python` on PATH. Windows and Edge have received the most testing.
 - FFmpeg and FFprobe are optional for video previews, validation and frame extraction. Playback depends on browser codec support.
-- T3 Code, Codex, Claude Code and Antigravity are optional. Install and sign in to the corresponding CLI for session controls. Session discovery depends on the provider version and available project metadata. A linked external session doesn't report all native activity. Finish work in the native client before resuming elsewhere.
+- T3 Code, Codex, Claude Code, Cursor, Grok Build and Antigravity are optional. Install and sign in to the corresponding CLI for session controls. Cursor and Grok Build support sessions started from the dashboard. Existing sessions in those apps are not automatically linked. Session discovery for other providers depends on the provider version and available project metadata. A linked external session doesn't report all native activity. Finish work in the native client before resuming elsewhere.
 - **Game health** shows measurements you or your agent record. **Play game** needs a registered standalone build. Keep each version in its own folder to replay older builds.
 
 ## Privacy and trust

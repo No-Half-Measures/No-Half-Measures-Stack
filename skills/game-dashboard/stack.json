@@ -1,9 +1,9 @@
 {
   "name": "game-dashboard",
-  "version": "0.1.0-beta.14",
+  "version": "0.1.0-beta.15",
   "files": {
     "SKILL.md": [
-      "a0bad0205a5c15fb28fa2edaa8aed67bc85e5199906e3e0abb1af89024ec9f17"
+      "c5eefce05e4c5d0d0bb9e15bc53db52f54a9668c2258c8933346d469c9eb7e6f"
     ],
     "agents/openai.yaml": [
       "f5a9ae5d6ed0a79d824280f32cbb56853c12e8cd74871766d07e93ad79ae0aab"
@@ -15,10 +15,10 @@
       "536452635b2b386cae5ae18d5e2cc49c16074fb7965acd7299fde27799b5b7df"
     ],
     "references/agent-sessions.md": [
-      "f8233ddd9b0910837a6cbad91b731e5a80949e802ac0037e6194c8fd6f68aefa"
+      "e9c3ef05222879c00a469bffadc8830c60a87fd4138304737cf6b0e889ccf415"
     ],
     "assets/board.html": [
-      "0c70dab73c8cedba8d7498969b24bc7a785367c9a9ac41bfbb822012eeda3488"
+      "f633161bf1dbdc67c4d35d9d8b7f9b4ac3397db355049aacb100fe3a63c8fff0"
     ],
     "assets/studio.css": [
       "e864432ca63fdca930f7b307b18a89fba1aac0b0d972d9cf53519af56fa07a90"
@@ -33,7 +33,7 @@
       "f9b9c1efcacc275d696c8b81b16135d3873dcad9bb9eca44eb9fc6bb1f2c4336"
     ],
     "scripts/agents.py": [
-      "d117c0e7a8aaca8d4161e4e91a4c7d295bd5d5feab798bf3267406b8e727090c"
+      "cee20b03855f7054f00ca91642505c2738c07d419a3767a309c72e6077a28170"
     ],
     "scripts/t3bridge.py": [
       "4ece9d53d0c4ae97428b52c6c3c26cdb349f446a7f7411f802a95d6099691bf0"
@@ -42,8 +42,8 @@
       "1a803736d60e16f4dea5e0cbe95175b8d0638cf6082117ad820fa627c541ab17"
     ],
     "README.md": [
-      "8045ec093f268c37c83b330a1f31f130a11b678a241295c8d51c1f821777769b",
-      "81ca8734e5430c6456354b9d061522e493476b9b199b44954ad98b8797870919"
+      "1308940ca3745bf9b36d730410624f90736628209c3b3e7d567751d59e2b305c",
+      "78a2643fa3c2ac4817ae6df8d364bf2eaf41b0aca3bdb59e99f341d4c1a7c337"
     ],
     "LICENSE": [
       "0ac5c762d977f2e3d0c012533e21a8a2a4e5e3b24c6dce50bc3b0f37b9d0647f"
