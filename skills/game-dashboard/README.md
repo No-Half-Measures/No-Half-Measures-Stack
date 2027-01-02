@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.15** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.16** · [MIT license](../../LICENSE)
 
 Game Dashboard keeps tasks and playtest feedback in your game folder. When your agent asks you to test a change, pause a clip and circle the problem. The next time your agent opens the board, it can see your reply and the frame you marked.
 
@@ -11,7 +11,7 @@ The board runs locally. You don't need a dashboard account.
 
 Send a task to **T3 Code**, **Codex**, **Claude Code**, **Cursor**, **Grok Build** or **Antigravity** from the installed dashboard. [See how it works](#send-a-task-to-your-agent).
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.15/game-dashboard-0.1.0-beta.15.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.16/game-dashboard-0.1.0-beta.16.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -155,6 +155,12 @@ If detection misses the game, run `python $board mode on` before initialization.
 
 On Windows, reopen the board with `.game-dashboard/Open dashboard.cmd`. Elsewhere, run the same Python script with `serve`. Close the launcher or press Ctrl+C to stop it. The generated `index.html` also works as a limited file view. Use the launcher for live agent controls, editing existing descriptions, asset previews and game launches.
 
+## Customize the dashboard
+
+Choose **Customize dashboard** in the sidebar or under **More** on smaller screens. Uncheck the views you want to hide and select **Save layout**. You can also hide the Play game button, agent controls and badges, screenshots sidebar or recent changes. To restore the defaults, choose **Show all**, then **Save layout**.
+
+The layout applies to this project in this browser at the current dashboard address. Hiding a section keeps its data. Agents can still link tasks and continue running. The demo resets when you reload.
+
 ## Switch work list views
 
 The work list starts in **Compact** view. Each row shows a type icon, title, priority and status. Red double and single chevrons mark critical and high priority. Expand **Your tasks** to see feedback requests and clips. Completed assignments stay under **Resolved tasks** and are excluded from the count. Select a row to open the full task. Use the list icon beside **Work list** to switch between compact rows and detailed cards.
@@ -183,7 +189,7 @@ The launcher can recover the last port if the previous version left a matching l
 
 - Python 3.9 or newer with SQLite and a modern browser. The core skill uses the Python standard library. The Windows launcher expects `python` on PATH. Windows and Edge have received the most testing.
 - FFmpeg and FFprobe are optional for video previews, validation and frame extraction. Playback depends on browser codec support.
-- T3 Code, Codex, Claude Code, Cursor, Grok Build and Antigravity are optional. Install and sign in to the corresponding CLI for session controls. Cursor and Grok Build support sessions started from the dashboard. Existing sessions in those apps are not automatically linked. Session discovery for other providers depends on the provider version and available project metadata. A linked external session doesn't report all native activity. Finish work in the native client before resuming elsewhere.
+- T3 Code, Codex, Claude Code, Cursor, Grok Build and Antigravity are optional. Install and sign in to the corresponding CLI for session controls. Cursor CLI and Grok Build can link new or newly active tasks to the current session when its ID and saved project metadata match. Use `session-current` to check. The dashboard skips ambiguous or unverified matches. A linked external session doesn't report all native activity. Finish work in the native client before resuming elsewhere.
 - **Game health** shows measurements you or your agent record. **Play game** needs a registered standalone build. Keep each version in its own folder to replay older builds.
 
 ## Privacy and trust

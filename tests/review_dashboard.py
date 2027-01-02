@@ -115,6 +115,33 @@ def review(page, source, width, empty):
     print(width, "empty" if empty else "demo", len(sections), "views checked")
 
 
+def review_layout(page, source, width):
+    page.goto(source.as_uri())
+    def settings():
+        if width <= 1140:
+            page.click("#sectionToggle")
+        page.focus("#customize")
+        page.keyboard.press("Enter")
+        assert page.locator("#layoutSettings").evaluate("el=>el.scrollWidth<=el.clientWidth")
+    settings()
+    page.keyboard.press("Escape")
+    settings()
+    for key in ("Issues", "Builds", "Play", "Gallery", "Changes", "Agents"):
+        page.uncheck(f'#layoutSettings input[value="{key}"]')
+    page.click("#layoutSettings .primary")
+    for _ in range(2):
+        assert not page.is_visible("#playGame")
+        assert not page.is_visible("#original aside")
+        assert page.locator('[data-page="Issues"]').evaluate("el=>el.hidden")
+        assert page.is_visible("#new")
+        page.reload()
+    settings()
+    page.get_by_role("button", name="Show all", exact=True).click()
+    page.click("#layoutSettings .primary")
+    assert page.is_visible("#playGame")
+    assert page.is_visible("#original aside")
+
+
 def review_assignment_counts(page):
     source = DEMO.read_text(encoding="utf8")
     before, data = source.split('<script type="application/json" id="data">', 1)
@@ -288,6 +315,7 @@ def main():
         for width in (390, 880, 1280):
             review(page, DEMO, width, False)
             review(page, Path(project) / ".game-dashboard/index.html", width, True)
+            review_layout(page, Path(project) / ".game-dashboard/index.html", width)
         review_work_list(page, project)
         review_assignment_counts(page)
         review_agent_badges(page, project)

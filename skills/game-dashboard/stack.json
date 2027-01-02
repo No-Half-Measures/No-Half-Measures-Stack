@@ -1,9 +1,9 @@
 {
   "name": "game-dashboard",
-  "version": "0.1.0-beta.15",
+  "version": "0.1.0-beta.16",
   "files": {
     "SKILL.md": [
-      "c5eefce05e4c5d0d0bb9e15bc53db52f54a9668c2258c8933346d469c9eb7e6f"
+      "c15cef2146252370ed8bda20123b8d86cef8eaa0305ed6081eeaa7662d417ae8"
     ],
     "agents/openai.yaml": [
       "f5a9ae5d6ed0a79d824280f32cbb56853c12e8cd74871766d07e93ad79ae0aab"
@@ -15,16 +15,16 @@
       "536452635b2b386cae5ae18d5e2cc49c16074fb7965acd7299fde27799b5b7df"
     ],
     "references/agent-sessions.md": [
-      "e9c3ef05222879c00a469bffadc8830c60a87fd4138304737cf6b0e889ccf415"
+      "c1adfd53e88bad0d4d691bec2e86af29406bba411d82a0610278b96886eadd8e"
     ],
     "assets/board.html": [
-      "f633161bf1dbdc67c4d35d9d8b7f9b4ac3397db355049aacb100fe3a63c8fff0"
+      "0ba4f72f12578eca78556f837834fefd892e6dcf3465de8f6291c504ff4b7425"
     ],
     "assets/studio.css": [
-      "e864432ca63fdca930f7b307b18a89fba1aac0b0d972d9cf53519af56fa07a90"
+      "a1e4b48bb20c01b81525f9d4bbf1d4a8e289b65049b50db1b043ebaeb75fbbfa"
     ],
     "assets/studio.js": [
-      "cfdc20d365323a4c6415bbd3b886d318ff9b80dd777a463da7a52dbe1786bc3b"
+      "432dfcddb429db825afb1890278b0e863ea616414e3bbb1ffc302e73ee566cff"
     ],
     "scripts/board.py": [
       "1061eab7966b60cdd2183028e896e54a26d33362988a72c371ac0694427c2770"
@@ -33,7 +33,7 @@
       "f9b9c1efcacc275d696c8b81b16135d3873dcad9bb9eca44eb9fc6bb1f2c4336"
     ],
     "scripts/agents.py": [
-      "cee20b03855f7054f00ca91642505c2738c07d419a3767a309c72e6077a28170"
+      "c6a30b40ae5cc47852c10fa6916d0f92cf99338e9a13b086c36b35d171fdedbc"
     ],
     "scripts/t3bridge.py": [
       "4ece9d53d0c4ae97428b52c6c3c26cdb349f446a7f7411f802a95d6099691bf0"
@@ -42,8 +42,8 @@
       "1a803736d60e16f4dea5e0cbe95175b8d0638cf6082117ad820fa627c541ab17"
     ],
     "README.md": [
-      "1308940ca3745bf9b36d730410624f90736628209c3b3e7d567751d59e2b305c",
-      "78a2643fa3c2ac4817ae6df8d364bf2eaf41b0aca3bdb59e99f341d4c1a7c337"
+      "8b833adf2565c1fbff04d9fd7d9a02364974e310d839c7b166b505745a8fa130",
+      "b2466bce30726ca83ef28b56a168e81f0c8394e3d5e59ae06e66539c9027a3a1"
     ],
     "LICENSE": [
       "0ac5c762d977f2e3d0c012533e21a8a2a4e5e3b24c6dce50bc3b0f37b9d0647f"

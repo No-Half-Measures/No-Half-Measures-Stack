@@ -13,12 +13,12 @@
 
 ## CLI sessions
 
-- For Cursor and Grok Build, use dashboard-started sessions only. Cursor uses `cursor-agent` and Grok Build uses `grok`. Replies require a session ID from the CLI. Do not guess an external thread from the title or most recent session.
 
-### Link existing Codex, Claude Code and Antigravity sessions
+### Link an existing CLI session
 
-- Outside T3, use `python $board session-current` to check for an exact project match with CODEX_THREAD_ID, CLAUDE_CODE_SESSION_ID or ANTIGRAVITY_CONVERSATION_ID. Creating or activating relevant tasks with set links the verified session. T3 takes precedence. For unrelated backlog work pass `--session none --t3 none`.
-- For existing tasks use `python $board set TASK --session current` or supply a trusted exact `--session codex:ID`, `--session claude:ID` or `--session antigravity:ID`. Check sessions with get. Do not pick the newest session or infer one by title. Missing, ambiguous or mismatched identities stay unlinked. These switches never launch or resume a provider.
+- Outside T3, use `python $board session-current` to check for an exact project match with CODEX_THREAD_ID, CLAUDE_CODE_SESSION_ID, ANTIGRAVITY_CONVERSATION_ID, CURSOR_CONVERSATION_ID or GROK_SESSION_ID. Creating or activating relevant tasks with set links the verified session. T3 takes precedence. For unrelated backlog work pass `--session none --t3 none`.
+- For existing tasks use `python $board set TASK --session current` or supply a trusted exact `--session codex:ID`, `--session claude:ID`, `--session antigravity:ID`, `--session cursor:ID` or `--session grok:ID`. Check sessions with get. Do not pick the newest session or infer one by title. Missing, ambiguous or mismatched identities stay unlinked. These switches never launch or resume a provider.
+- Cursor CLI needs a saved chat in the current workspace. Grok Build needs a matching session summary with the project folder and ID. If the CLI has not saved these yet, retry `session-current` after the turn and use `set TASK --session current` once verified.
 - Linked means the native session was verified, not that it finished. No previous transcript is imported. Check that the native app is idle before explicitly resuming a session in the launcher. The dashboard tracks its own subsequent turns only.
 
 ### Start or reply to a dashboard session

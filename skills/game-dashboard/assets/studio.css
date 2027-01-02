@@ -290,3 +290,19 @@ body:not([data-style]) #tasks .compactRow:hover{background:#24384e}
  body:not([data-style]) nav button{font-size:var(--caption);padding:10px 0}
  body:not([data-style]) nav b{padding-left:4px;font-size:var(--caption)}
 }
+
+#rail button[hidden],#original section.noGallery aside{display:none}
+#original section.noGallery{grid-template-columns:minmax(0,1fr)}
+#rail #customize{margin-top:12px;border-top:1px solid var(--edge);border-radius:0;font-size:var(--caption)}
+#layoutSettings{max-width:540px;width:94%;padding:clamp(14px,4vw,24px)}
+#layoutSettings p{color:var(--dim);font-size:var(--body);line-height:1.45}
+#layoutSettings fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:0;border-top:1px solid var(--edge);padding:6px 0;margin:14px 0 0;min-width:0}
+#layoutSettings legend{padding:0 10px 0 0;color:var(--key);font-weight:600}
+#layoutSettings label{margin:0;display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-size:var(--body)}
+#layoutSettings input{min-width:0;width:17px;height:17px;flex:none;margin:0;accent-color:var(--key)}
+#layoutSettings .devLine button:first-child{margin-right:auto}
+@media(max-width:480px){
+ #layoutSettings .devLine{gap:6px}
+ #layoutSettings button{padding:9px}
+ #layoutSettings label{padding:4px 6px 4px 0}
+}

@@ -1,4 +1,6 @@
 """Run the dashboard worker against offline CLI fixtures. No provider credentials needed."""
+import hashlib
+import os
 import importlib.util
 import json
 from pathlib import Path
@@ -42,6 +44,43 @@ for event in events:
 
 
 class AgentTest(unittest.TestCase):
+    def test_external_session_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp).resolve()
+            project = home / "My Game"
+            project.mkdir()
+            sid = "aaaabbbb-2222-4333-8444-555566667777"
+            key = hashlib.md5(str(project).encode(), usedforsecurity=False).hexdigest()
+            store = home / "chats" / key / sid / "store.db"
+            store.parent.mkdir(parents=True)
+            store.write_bytes(b"chat")
+            summary = home / "sessions" / "encoded" / sid / "summary.json"
+            summary.parent.mkdir(parents=True)
+            summary.write_text(json.dumps({"info":{"cwd":str(project),"id":sid}}))
+            env = {k:v for k,v in os.environ.items() if k not in (*agents.SESSION_ENV.values(), "T3CODE_THREAD_ID")}
+            env.update(CURSOR_CONFIG_DIR=temp, GROK_HOME=temp, NHMS_OFFLINE="1")
+            for provider in ("cursor", "grok"):
+                active = {**env, agents.SESSION_ENV[provider]:sid}
+                with self.subTest(provider=provider), patch.dict(os.environ,active,clear=True):
+                    self.assertEqual(agents.standalone(project),(provider,sid))
+                    self.assertIsNone(agents.standalone(home))
+                    self.assertIsNone(agents.standalone(project,provider+":unknown"))
+                    os.environ["CODEX_THREAD_ID"]="ambiguous"
+                    self.assertIsNone(agents.standalone(project))
+                    del os.environ["CODEX_THREAD_ID"]
+                    os.environ["T3CODE_THREAD_ID"]="nested"
+                    self.assertIsNone(agents.standalone(project))
+                def board(*args):
+                    return subprocess.check_output([sys.executable,"-B",MODULE.with_name("board.py"),
+                        "--project",project,"--game",*args],env=active)
+                board("set",provider,"--title","Check jump")
+                board("set",provider,"--status","active")
+                runs = json.loads(board("get",provider))["sessions"]
+                self.assertEqual([(r["provider"],r["session"]) for r in runs],[(provider,sid)])
+            summary.write_text(json.dumps({"info":{"cwd":str(project),"id":"wrong"}}))
+            with patch.dict(os.environ,env,clear=True):
+                self.assertFalse(agents.belongs(project,"grok",sid))
+
     def test_cursor_and_grok_handoff(self):
         for provider in ("cursor", "grok"):
             with self.subTest(provider=provider), tempfile.TemporaryDirectory() as temp:

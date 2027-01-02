@@ -50,6 +50,42 @@ function closeSections(){
  toggle.setAttribute('aria-expanded','false')
  if(focus)toggle.focus({preventScroll:true})
 }
+function customizeDashboard(apply){
+ const modal=devBox()
+ modal.id='layoutSettings'
+ modal.setAttribute('aria-labelledby','layoutTitle')
+ ui(modal,'h2','','Customize dashboard').id='layoutTitle'
+ ui(modal,'p','',d.demo?'Choose what to show in the demo. Reload to reset the layout.':'Choose what to show for this project in this browser. Hidden sections keep their data. Running agents continue working.')
+ const checks=new Map()
+ function group(title,entries){
+  const box=ui(modal,'fieldset')
+  ui(box,'legend','',title)
+  for(const [key,name] of entries){
+   if(d.demo&&key==='Agents')continue
+   const label=ui(box,'label')
+   const input=ui(label,'input')
+   input.type='checkbox';input.value=key;input.checked=!hiddenParts.has(key)
+   label.append(name)
+   checks.set(key,input)
+  }
+ }
+ group('Navigation',Object.entries(devViews).filter(([key])=>key!=='Board').map(([key,[name]])=>[key,name]))
+ group('Work board',[['Play',d.demo?'Review clip button':'Play game button'],['Agents','Agent sessions and badges'],['Gallery','Screenshots sidebar'],['Changes','Recent changes']])
+ const error=ui(modal,'div','devError')
+ error.setAttribute('role','alert')
+ const actions=ui(modal,'div','devLine')
+ act(actions,'Show all',()=>checks.forEach(input=>input.checked=true))
+ act(actions,'Cancel',()=>modal.close())
+ act(actions,d.demo?'Apply layout':'Save layout',()=>{
+  const hidden=[...checks.keys()].filter(key=>!checks.get(key).checked)
+  try{if(!d.demo)localStorage.setItem(layoutKey,JSON.stringify(hidden))}
+  catch{error.textContent='Could not save the layout. Allow storage for this site and try again.';return}
+  hiddenParts=new Set(hidden)
+  modal.close()
+  apply()
+ },'primary')
+ modal.showModal()
+}
 function initStudio(){
  if(d.demo)return
  rail.hidden=false
@@ -76,6 +112,15 @@ function initStudio(){
  toggle.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>')
  const menu=ui(rail,'div')
  menu.id='sectionMenu'
+ const customize=act(rail,'Customize dashboard',()=>customizeDashboard(()=>{
+  layout()
+  goDev(hiddenParts.has(devPage)?'Board':devPage)
+  draw()
+  pollAgents();refreshThreads()
+  const trigger=compact.matches?toggle:customize
+  trigger.focus()
+ }))
+ customize.id='customize'
  const compact=matchMedia('(max-width:1140px)'),medium=matchMedia('(min-width:850px)'),small=matchMedia('(min-width:600px)')
  function layout(){
  const direct=medium.matches?['Board','Test','Issues','Goals']:small.matches?['Board','Test']:[]
@@ -83,17 +128,20 @@ function initStudio(){
  const hadFocus=rail.contains(focused)
  rail.replaceChildren()
  menu.replaceChildren()
+ $('#original section').classList.toggle('noGallery',hiddenParts.has('Gallery'))
+ $('#log').parentElement.hidden=hiddenParts.has('Changes')
  if(compact.matches)rail.append(play)
  let heading
  for(const el of sections){
- if(!compact.matches){rail.append(el);continue}
  if(el.tagName==='SMALL'){heading=el;continue}
- if(direct.includes(el.dataset.page)){rail.append(el);continue}
- if(heading){menu.append(heading);heading=null}
- menu.append(el)
+ const key=el.dataset.page
+ el.hidden=hiddenParts.has(key)
+ const target=compact.matches&&!direct.includes(key)?menu:rail
+ if(heading&&!el.hidden&&(!compact.matches||target===menu)){target.append(heading);heading=null}
+ target.append(el)
  }
- if(compact.matches)rail.append(toggle,menu)
- else rail.append(play)
+ if(compact.matches){menu.append(customize);rail.append(toggle,menu)}
+ else rail.append(play,customize)
  closeSections()
  if(hadFocus){
  let next=focused
@@ -134,7 +182,7 @@ function launchBuild(build){
  ui(modal,'h2','','Play '+build.name+'?')
  ui(modal,'p','',build.path)
  const count=knownIssues().length
- if(count)act(modal,'Review '+count+' known issue'+(count===1?'':'s'),()=>{modal.close();goDev('Issues')})
+ if(count&&!hiddenParts.has('Issues'))act(modal,'Review '+count+' known issue'+(count===1?'':'s'),()=>{modal.close();goDev('Issues')})
  ui(modal,'p','',token?'This runs the game on your computer. Only launch builds you trust.':'Launch builds from Open dashboard.cmd.')
  const error=ui(modal,'p','devError')
  const actions=ui(modal,'div','devLine')
@@ -527,6 +575,7 @@ function refreshStudio(){
  const st=d.studio||{}
  const counts={Test:tests().length,Issues:knownIssues().length,Goals:st.milestone?.length,Assets:st.assets?.length}
  for(const [key,n] of Object.entries(counts))rail.querySelector('[data-page="'+key+'"] .railCount').textContent=n||''
+ $('#playGame').hidden=hiddenParts.has('Play')||(!st.builds?.length&&hiddenParts.has('Builds'))
  $('#playGame').classList.toggle('noBuild',!st.builds?.length)
  $('#playGame').title=st.builds?.[0]?.name||'Set up a build'
  if(devPage==='Board'){devRoot.replaceChildren();return}

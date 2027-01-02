@@ -1,5 +1,6 @@
 """Project-local CLI sessions. Only explicit dashboard actions start or resume work."""
 import contextlib
+import hashlib
 import queue
 import threading
 import json
@@ -23,7 +24,8 @@ RULES="""If you need a decision from the user, finish your turn with DASHBOARD_Q
 
 
 SESSION_ENV={"codex":"CODEX_THREAD_ID","claude":"CLAUDE_CODE_SESSION_ID",
-             "antigravity":"ANTIGRAVITY_CONVERSATION_ID"}
+             "antigravity":"ANTIGRAVITY_CONVERSATION_ID",
+             "cursor":"CURSOR_CONVERSATION_ID","grok":"GROK_SESSION_ID"}
 
 
 def same_folder(folder,project):
@@ -67,6 +69,31 @@ def belongs(project,provider,session):
                 row=metadata(path,"SELECT cwd FROM threads WHERE id=? AND archived=0",session)
                 if row:
                     return same_folder(row[0],project)
+        elif provider=="cursor":
+            # Cursor CLI indexes chats by MD5 of Node's resolved workspace path.
+            xdg=os.getenv("XDG_CONFIG_HOME")
+            folder=Path(os.getenv("CURSOR_CONFIG_DIR") or (Path(xdg)/"cursor" if xdg else home/".cursor"))
+            if not folder.is_absolute():
+                return False
+            key=hashlib.md5(str(project.resolve()).encode("utf8"),usedforsecurity=False).hexdigest()
+            store=folder/"chats"/key/session/"store.db"
+            return (store.is_file() and store.stat().st_size>0
+                    and store.resolve()==folder.resolve()/"chats"/key/session/"store.db")
+        elif provider=="grok":
+            folder=Path(os.getenv("GROK_HOME") or home/".grok")
+            if not folder.is_absolute():
+                return False
+            # Grok can encode a long cwd as a hash. Verify the summary itself.
+            for path in (folder/"sessions").glob("*/"+session+"/summary.json"):
+                if path.resolve()!=folder.resolve()/path.relative_to(folder) or path.stat().st_size>1048576:
+                    continue
+                try:
+                    summary=json.loads(path.read_bytes())
+                except (ValueError,OSError):
+                    continue
+                info=summary.get("info") if isinstance(summary,dict) else None
+                if isinstance(info,dict) and info.get("id")==session:
+                    return same_folder(info.get("cwd"),project)
         elif provider=="claude":
             folder=Path(os.environ.get("CLAUDE_CONFIG_DIR") or home/".claude")
             for path in (folder/"sessions").glob("*.json"):

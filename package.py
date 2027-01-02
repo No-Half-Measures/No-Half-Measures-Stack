@@ -17,8 +17,8 @@ SKILLS = {
     "game-dashboard": {
         "title": "Game Dashboard",
         "description": "Track game tasks and bugs, review screenshots and clips, and send playtest feedback to your agent.",
-        "version": "0.1.0-beta.15",
-        "notes": "Start Cursor and Grok Build CLI sessions from a task, follow status and reply from the board.",
+        "version": "0.1.0-beta.16",
+        "notes": "Link tasks to verified Cursor and Grok Build sessions automatically. Choose which dashboard sections to show per project.",
         "files": ("SKILL.md", "agents/openai.yaml",
                   "references/themes.md", "references/video.md", "references/agent-sessions.md",
                   "assets/board.html", "assets/studio.css",

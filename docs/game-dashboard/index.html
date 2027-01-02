@@ -482,6 +482,22 @@ body:not([data-style]) #tasks .compactRow:hover{background:#24384e}
  body:not([data-style]) nav b{padding-left:4px;font-size:var(--caption)}
 }
 
+#rail button[hidden],#original section.noGallery aside{display:none}
+#original section.noGallery{grid-template-columns:minmax(0,1fr)}
+#rail #customize{margin-top:12px;border-top:1px solid var(--edge);border-radius:0;font-size:var(--caption)}
+#layoutSettings{max-width:540px;width:94%;padding:clamp(14px,4vw,24px)}
+#layoutSettings p{color:var(--dim);font-size:var(--body);line-height:1.45}
+#layoutSettings fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:0;border-top:1px solid var(--edge);padding:6px 0;margin:14px 0 0;min-width:0}
+#layoutSettings legend{padding:0 10px 0 0;color:var(--key);font-weight:600}
+#layoutSettings label{margin:0;display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;font-size:var(--body)}
+#layoutSettings input{min-width:0;width:17px;height:17px;flex:none;margin:0;accent-color:var(--key)}
+#layoutSettings .devLine button:first-child{margin-right:auto}
+@media(max-width:480px){
+ #layoutSettings .devLine{gap:6px}
+ #layoutSettings button{padding:9px}
+ #layoutSettings label{padding:4px 6px 4px 0}
+}
+
 </style><body data-token="">
 <div id="shell"><div id="rail" hidden></div><main><header><svg width="32" height="28" viewBox="0 0 16 14" fill="currentColor"><path fill-rule="evenodd" d="M3 1h2v2H3zm8 0h2v2h-2zM3 5V3h10v2h2v6h-2V9h-2v2H5V9H3v2H1V5zm2 0v2h2V5zm4 0v2h2V5zm-6 6h2v2H3zm8 0h2v2h-2z"/></svg>Game dashboard · Demo<span id="stamp"></span><button class="primary" id="new">＋ Add work</button></header>
 <details id="updates" hidden>
@@ -561,6 +577,12 @@ body:not([data-style]) #tasks .compactRow:hover{background:#24384e}
 <script>
 const cache=new Map(),sandboxStorage={getItem:k=>cache.get(k),setItem:(k,v)=>cache.set(k,v)}
 const $=s=>document.querySelector(s), d=JSON.parse($('#data').textContent), rows=Object.entries(d.items), viewer=$('dialog')
+const layoutKey='dashboard-layout-'+d.projectId
+let hiddenParts=new Set()
+try{
+ const saved=JSON.parse(sandboxStorage.getItem(layoutKey))
+ if(!d.demo&&Array.isArray(saved))hiddenParts=new Set(saved)
+}catch{}
 const savedItems=new Set(Object.keys(d.items))
 const cacheKey='requests-'+d.projectId
 for(const [key,item] of Object.entries(cached()))if(!d.items[key]){if(!item.guid){item.guid=crypto.randomUUID();try{const cache=cached();cache[key]=item;sandboxStorage.setItem(cacheKey,JSON.stringify(cache))}catch{}}rows.unshift([key,item]);d.items[key]=item}
@@ -703,7 +725,7 @@ function renderRunList(parent,item){
  }
 }
 async function refreshThreads(){
- if(!token||d.demo||document.hidden||!rows.some(([,t])=>t.t3Threads?.length))return
+ if(!token||d.demo||hiddenParts.has('Agents')||document.hidden||!rows.some(([,t])=>t.t3Threads?.length))return
  if(liveRequest)return liveRequest
  liveRequest=(async()=>{
  let result={}
@@ -834,6 +856,7 @@ function workIcon(parent,path,label){
  parent.append(icon)
 }
 function workAgentBadges(states,id,t){
+ if(hiddenParts.has('Agents'))return
  if(t.t3Threads?.length)threadBadge(states,t.t3Threads.at(-1),id)
  if(!d.demo&&document.body.dataset.token){
   const local=add(states,'span')
@@ -1947,7 +1970,7 @@ function referencePanel(id){
  const videos=add(panel,'div');videos.id='taskClips';videos.className='taskMedia'
  renderTaskClips(id)
  renderTaskShots(id)
- if(!d.demo){
+ if(!d.demo&&!hiddenParts.has('Agents')){
  const drawer=add(panel,'details');drawer.id='agentDrawer'
  const head=add(drawer,'summary')
  head.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="3" width="17" height="14" rx="3"/><path d="m5 7 3 3-3 3m5 0h4"/></svg>Agent sessions'
@@ -2158,7 +2181,7 @@ async function inspectRun(id,refresh=false){
  }catch(e){$('#agentError').textContent=e.message}
 }
 async function pollAgents(force=false){
- if(!token||d.demo||document.hidden||(!force&&agentPolling))return
+ if(!token||d.demo||hiddenParts.has('Agents')||document.hidden||(!force&&agentPolling))return
  agentPolling=true
  try{
  const previous=localState
@@ -2409,6 +2432,42 @@ function closeSections(){
  toggle.setAttribute('aria-expanded','false')
  if(focus)toggle.focus({preventScroll:true})
 }
+function customizeDashboard(apply){
+ const modal=devBox()
+ modal.id='layoutSettings'
+ modal.setAttribute('aria-labelledby','layoutTitle')
+ ui(modal,'h2','','Customize dashboard').id='layoutTitle'
+ ui(modal,'p','',d.demo?'Choose what to show in the demo. Reload to reset the layout.':'Choose what to show for this project in this browser. Hidden sections keep their data. Running agents continue working.')
+ const checks=new Map()
+ function group(title,entries){
+  const box=ui(modal,'fieldset')
+  ui(box,'legend','',title)
+  for(const [key,name] of entries){
+   if(d.demo&&key==='Agents')continue
+   const label=ui(box,'label')
+   const input=ui(label,'input')
+   input.type='checkbox';input.value=key;input.checked=!hiddenParts.has(key)
+   label.append(name)
+   checks.set(key,input)
+  }
+ }
+ group('Navigation',Object.entries(devViews).filter(([key])=>key!=='Board').map(([key,[name]])=>[key,name]))
+ group('Work board',[['Play',d.demo?'Review clip button':'Play game button'],['Agents','Agent sessions and badges'],['Gallery','Screenshots sidebar'],['Changes','Recent changes']])
+ const error=ui(modal,'div','devError')
+ error.setAttribute('role','alert')
+ const actions=ui(modal,'div','devLine')
+ act(actions,'Show all',()=>checks.forEach(input=>input.checked=true))
+ act(actions,'Cancel',()=>modal.close())
+ act(actions,d.demo?'Apply layout':'Save layout',()=>{
+  const hidden=[...checks.keys()].filter(key=>!checks.get(key).checked)
+  try{if(!d.demo)sandboxStorage.setItem(layoutKey,JSON.stringify(hidden))}
+  catch{error.textContent='Could not save the layout. Allow storage for this site and try again.';return}
+  hiddenParts=new Set(hidden)
+  modal.close()
+  apply()
+ },'primary')
+ modal.showModal()
+}
 function initStudio(){
  rail.hidden=false
  $('#shell').classList.add('withRail')
@@ -2434,6 +2493,15 @@ function initStudio(){
  toggle.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>')
  const menu=ui(rail,'div')
  menu.id='sectionMenu'
+ const customize=act(rail,'Customize dashboard',()=>customizeDashboard(()=>{
+  layout()
+  goDev(hiddenParts.has(devPage)?'Board':devPage)
+  draw()
+  pollAgents();refreshThreads()
+  const trigger=compact.matches?toggle:customize
+  trigger.focus()
+ }))
+ customize.id='customize'
  const compact=matchMedia('(max-width:1140px)'),medium=matchMedia('(min-width:850px)'),small=matchMedia('(min-width:600px)')
  function layout(){
  const direct=medium.matches?['Board','Test','Issues','Goals']:small.matches?['Board','Test']:[]
@@ -2441,17 +2509,20 @@ function initStudio(){
  const hadFocus=rail.contains(focused)
  rail.replaceChildren()
  menu.replaceChildren()
+ $('#original section').classList.toggle('noGallery',hiddenParts.has('Gallery'))
+ $('#log').parentElement.hidden=hiddenParts.has('Changes')
  if(compact.matches)rail.append(play)
  let heading
  for(const el of sections){
- if(!compact.matches){rail.append(el);continue}
  if(el.tagName==='SMALL'){heading=el;continue}
- if(direct.includes(el.dataset.page)){rail.append(el);continue}
- if(heading){menu.append(heading);heading=null}
- menu.append(el)
+ const key=el.dataset.page
+ el.hidden=hiddenParts.has(key)
+ const target=compact.matches&&!direct.includes(key)?menu:rail
+ if(heading&&!el.hidden&&(!compact.matches||target===menu)){target.append(heading);heading=null}
+ target.append(el)
  }
- if(compact.matches)rail.append(toggle,menu)
- else rail.append(play)
+ if(compact.matches){menu.append(customize);rail.append(toggle,menu)}
+ else rail.append(play,customize)
  closeSections()
  if(hadFocus){
  let next=focused
@@ -2869,6 +2940,7 @@ function refreshStudio(){
  const st=d.studio||{}
  const counts={Test:tests().length,Issues:knownIssues().length,Goals:st.milestone?.length,Assets:st.assets?.length}
  for(const [key,n] of Object.entries(counts))rail.querySelector('[data-page="'+key+'"] .railCount').textContent=n||''
+ $('#playGame').hidden=hiddenParts.has('Play')||(!st.builds?.length&&hiddenParts.has('Builds'))
  $('#playGame').classList.toggle('noBuild',!st.builds?.length)
  $('#playGame').title='Review the sample run'
  if(devPage==='Board'){devRoot.replaceChildren();return}
