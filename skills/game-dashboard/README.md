@@ -1,6 +1,6 @@
 # Game Dashboard
 
-**Public beta · 0.1.0-beta.18** · [MIT license](../../LICENSE)
+**Public beta · 0.1.0-beta.19** · [MIT license](../../LICENSE)
 
 Game Dashboard keeps tasks and playtest feedback in your game folder. When your agent asks you to test a change, pause a clip and circle the problem. The next time your agent opens the board, it can see your reply and the frame you marked.
 
@@ -11,7 +11,7 @@ The board runs locally. You don't need a dashboard account.
 
 Send a task to **T3 Code**, **Codex**, **Claude Code**, **Cursor**, **Grok Build** or **Antigravity** from the installed dashboard. [See how it works](#send-a-task-to-your-agent).
 
-**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.18/game-dashboard-0.1.0-beta.18.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
+**[Try the live demo](https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/)** · **[Download the beta ZIP](https://github.com/No-Half-Measures/No-Half-Measures-Stack/releases/download/game-dashboard-v0.1.0-beta.19/game-dashboard-0.1.0-beta.19.zip)** · [Install with your agent](#install-with-your-agent) · [First run](#first-run) · [Privacy](#privacy-and-trust)
 
 <a href="https://no-half-measures.github.io/No-Half-Measures-Stack/game-dashboard/">
   <picture>
@@ -180,6 +180,8 @@ In the local launcher, linked tasks show a live badge for each provider alongsid
 Your browser remembers the view for each project when local storage is available. **Reset** clears the work list filters and keeps your view. The public demo resets on reload.
 
 ## Open a task from chat
+
+Click or tap outside a task to close it. If you have unsent feedback, the dashboard asks before discarding it.
 
 Run `python $board link` for the dashboard or `python $board link DR-02` for a task. Replace DR-02 with your task ID, GUID or an older task link. Agents use these same links in chat.
 

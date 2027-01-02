@@ -1358,6 +1358,24 @@ function renderMessages(id){
  clipLinks(line,m,d.items[id].title,id)
  }
 }
+function onTaskBackdrop(event){
+ if(event.target!==replyBox)return false
+ const box=replyBox.getBoundingClientRect()
+ return event.clientX<box.left||event.clientX>=box.right||event.clientY<box.top||event.clientY>=box.bottom
+}
+// A selection or drag that starts inside the task must not dismiss it.
+let backdropPress=false
+replyBox.addEventListener('pointerdown',event=>{
+ backdropPress=event.isPrimary&&event.button===0&&onTaskBackdrop(event)
+})
+replyBox.addEventListener('pointercancel',()=>{backdropPress=false})
+replyBox.addEventListener('click',event=>{
+ const dismiss=backdropPress&&onTaskBackdrop(event)
+ backdropPress=false
+ if(!dismiss)return
+ const draft=$('#comment').value.trim()||$('#outcome').selectedIndex>0||replyPics.length||replyPics.videos.length
+ if(!draft||confirm('Discard unsent feedback and close this task?'))replyBox.close()
+})
 function openThread(id,navigate=true){
  if(navigate&&location.hash!=='#task='+d.items[id].guid)history.pushState(null,'','#task='+d.items[id].guid)
  currentTask=id

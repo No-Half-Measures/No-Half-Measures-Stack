@@ -1,6 +1,6 @@
 {
   "name": "game-dashboard",
-  "version": "0.1.0-beta.18",
+  "version": "0.1.0-beta.19",
   "files": {
     "SKILL.md": [
       "c15cef2146252370ed8bda20123b8d86cef8eaa0305ed6081eeaa7662d417ae8"
@@ -18,7 +18,7 @@
       "c1adfd53e88bad0d4d691bec2e86af29406bba411d82a0610278b96886eadd8e"
     ],
     "assets/board.html": [
-      "d68747245b01a8b4ab89807a37b2a35125a16563d578ab711430bdbf8560fd93"
+      "17aaef1950dac7caaf8376b9e2e8e81d6ae392261033689c04fb88f7e86ad043"
     ],
     "assets/studio.css": [
       "42e92f286b275a3856ebb2f9134589f9011600fff7c19065fafcde174bfce4c3"
@@ -42,8 +42,8 @@
       "1a803736d60e16f4dea5e0cbe95175b8d0638cf6082117ad820fa627c541ab17"
     ],
     "README.md": [
-      "81e17063e6068329a26d3dec79b3765d5179ff93dc97facb3ccde49a53bcc759",
-      "da0f66ef37884166b06e83cb4eb64c093e0af5aee1646c893f28ebb9104c67ae"
+      "b1778eb3ebdec79b0729d18dd84e23587c92f47e061b63bbfc3de8cf36101e17",
+      "f5c5494beaaa40a76fea587e33b7604d11ce5e246b2ab165c30c31cb740b6c89"
     ],
     "LICENSE": [
       "0ac5c762d977f2e3d0c012533e21a8a2a4e5e3b24c6dce50bc3b0f37b9d0647f"
